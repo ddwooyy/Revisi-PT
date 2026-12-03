@@ -1,7 +1,16 @@
-// Logika utama website PT B3P: perpindahan halaman (routing), filter produk, modal detail, pencarian, dan form kontak.
+// Logika utama website PT B3P: perpindahan halaman (routing), multibahasa, filter produk, modal detail, pencarian, dan form kontak.
 
 (function () {
-  const DATA = window.B3P_DATA;
+  const I18N = window.B3P_I18N;
+  const LANGS = window.B3P_LANGS;
+
+  function DATA() {
+    return I18N.getData();
+  }
+
+  function t(key) {
+    return I18N.t(key);
+  }
 
   // State
   const state = {
@@ -44,6 +53,11 @@
   const searchResults = document.getElementById('searchResults');
   const productModal = document.getElementById('productModal');
   const productModalBox = document.getElementById('productModalBox');
+  const langSwitcher = document.getElementById('langSwitcher');
+  const langTriggerBtn = document.getElementById('langTriggerBtn');
+  const langDropdown = document.getElementById('langDropdown');
+  const currentLangCode = document.getElementById('currentLangCode');
+  const mobileLangBox = document.getElementById('mobileLangBox');
 
   // Fungsi bantu pindah halaman
   function navigate(hash) {
@@ -57,11 +71,71 @@
     navigate('kontak');
   }
 
+  // Terapkan kamus ke elemen statis (header, footer, drawer, placeholder pencarian)
+  function applyStaticTranslations() {
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.dataset.i18n;
+      const val = t(key);
+      if (val) el.textContent = val;
+    });
+    if (searchInput) {
+      searchInput.placeholder = t('searchInputPlaceholder');
+    }
+    initMegaMenu();
+    renderLanguageMenus();
+  }
+
+  // Render dropdown bahasa di header & menu mobile
+  function renderLanguageMenus() {
+    const activeCode = I18N.getLang();
+    const meta = I18N.getMeta();
+    currentLangCode.textContent = meta.short;
+
+    const primaryLangs = LANGS.filter((l) => l.native);
+    const intlLangs = LANGS.filter((l) => !l.native);
+
+    const buildButtons = (list) =>
+      list
+        .map(
+          (l) => `
+        <button type="button" class="lang-option ${l.code === activeCode ? 'active' : ''}" data-select-lang="${l.code}">
+          <span class="lang-flag">${l.flag}</span>
+          <span class="lang-option-text">
+            <strong>${l.name}</strong>
+            <small>${l.region}</small>
+          </span>
+        </button>
+      `
+        )
+        .join('');
+
+    const html = `
+      <div class="lang-group-label">${t('langMenuPrimary')}</div>
+      <div class="lang-primary-grid">${buildButtons(primaryLangs)}</div>
+      <div class="lang-group-label">${t('langMenuIntl')}</div>
+      <div class="lang-intl-grid">${buildButtons(intlLangs)}</div>
+      <div class="lang-note">${t('langNote')}</div>
+    `;
+
+    langDropdown.innerHTML = html;
+    mobileLangBox.innerHTML = html;
+  }
+
+  function handleLanguagePick(code) {
+    langSwitcher.classList.remove('open');
+    langTriggerBtn.setAttribute('aria-expanded', 'false');
+    I18N.setLanguage(code, () => {
+      applyStaticTranslations();
+      handleRoute(false);
+    });
+  }
+
   // Isi mega-menu Unit Usaha di header
   function initMegaMenu() {
+    const d = DATA();
     megaUnitsMenu.innerHTML = `
       <div class="mega-grid">
-        ${DATA.units
+        ${d.units
           .map(
             (u) => `
           <a href="#unit/${u.id}" class="mega-card">
@@ -69,7 +143,7 @@
               <img src="${u.logo}" alt="Logo ${u.name}" />
             </div>
             <div class="mega-card-body">
-              <strong>${u.name}</strong>
+              <strong class="notranslate">${u.name}</strong>
               <p>${u.sector}</p>
             </div>
           </a>
@@ -78,20 +152,21 @@
           .join('')}
       </div>
       <div class="mega-footer">
-        <span>Empat pilar saling terintegrasi dalam satu ekosistem B3P.</span>
-        <a href="#unit-usaha" class="link-arrow">Lihat Semua Unit ${ICONS.arrow}</a>
+        <span>${t('megaFooterText')}</span>
+        <a href="#unit-usaha" class="link-arrow">${t('megaFooterLink')} ${ICONS.arrow}</a>
       </div>
     `;
   }
 
   // Komponen kartu 4 unit usaha
   function renderUnitCards() {
+    const d = DATA();
     return `
       <div class="units-grid">
-        ${DATA.units
+        ${d.units
           .map((u) => {
             const unitProducts = u.productIds
-              .map((pid) => DATA.products.find((p) => p.id === pid))
+              .map((pid) => d.products.find((p) => p.id === pid))
               .filter(Boolean);
             return `
             <article class="unit-card">
@@ -103,13 +178,13 @@
                 </div>
               </div>
               <div class="unit-card-body">
-                <h3>${u.name}</h3>
+                <h3 class="notranslate">${u.name}</h3>
                 <p>${u.shortDesc}</p>
                 <div class="unit-chips" aria-label="Produk dan brand unggulan">
                   ${unitProducts
                     .map(
                       (p) => `
-                    <button type="button" class="chip" data-open-product="${p.id}">
+                    <button type="button" class="chip notranslate" data-open-product="${p.id}">
                       ${p.name}
                     </button>
                   `
@@ -117,9 +192,9 @@
                     .join('')}
                 </div>
                 <div class="unit-card-foot">
-                  <a href="#unit/${u.id}" class="link-arrow">Pelajari ${u.shortName} ${ICONS.arrow}</a>
+                  <a href="#unit/${u.id}" class="link-arrow">${t('learnUnit')} <span class="notranslate">${u.shortName}</span> ${ICONS.arrow}</a>
                   <button type="button" class="btn btn--outline btn--sm" data-inquire-unit="${u.contactValue}">
-                    Konsultasi
+                    ${t('consultBtn')}
                   </button>
                 </div>
               </div>
@@ -133,11 +208,12 @@
 
   // Komponen siklus ekosistem inovasi (interaktif)
   function renderEcosystemCycle() {
-    const active = DATA.ecosystemCycle[state.activeCycleIndex];
+    const d = DATA();
+    const active = d.ecosystemCycle[state.activeCycleIndex];
     return `
       <div class="cycle-wrapper" id="ecosystemCycle">
         <div class="cycle-steps" role="tablist" aria-label="Siklus Ekosistem Inovasi B3P">
-          ${DATA.ecosystemCycle
+          ${d.ecosystemCycle
             .map(
               (c, idx) => `
             <button
@@ -148,11 +224,11 @@
               data-cycle-idx="${idx}"
             >
               <div class="cycle-num">
-                <span>TAHAP ${c.step}</span>
+                <span>${t('stageLabel')} ${c.step}</span>
                 ${idx < 4 ? '<span>&rarr;</span>' : ''}
               </div>
               <div class="cycle-step-icon">${ICONS[c.icon]}</div>
-              <h4>${c.en}</h4>
+              <h4 class="notranslate">${c.en}</h4>
               <span>${c.id}</span>
             </button>
           `
@@ -172,26 +248,27 @@
 
   // Komponen grid produk sesuai filter
   function renderProductsGrid(filterKey) {
+    const d = DATA();
     const items =
       filterKey === 'semua'
-        ? DATA.products
-        : DATA.products.filter((p) => p.filterKey === filterKey);
+        ? d.products
+        : d.products.filter((p) => p.filterKey === filterKey);
 
     return `
       <div class="products-grid">
         ${items
           .map(
             (p) => `
-          <article class="product-card" data-open-product="${p.id}" tabindex="0" role="button" aria-label="Lihat detail ${p.name}">
+          <article class="product-card" data-open-product="${p.id}" tabindex="0" role="button" aria-label="${t('viewDetail')} ${p.name}">
             <div class="product-card-media">
               <img src="${p.image}" alt="${p.name}" loading="lazy" />
-              <span class="product-unit-badge">${p.unitName}</span>
+              <span class="product-unit-badge notranslate">${p.unitName}</span>
             </div>
             <div class="product-card-body">
               <span class="product-category">${p.category}</span>
-              <h3>${p.name}</h3>
+              <h3 class="notranslate">${p.name}</h3>
               <p>${p.shortDesc}</p>
-              <span class="link-arrow">Lihat Detail ${ICONS.arrow}</span>
+              <span class="link-arrow">${t('viewDetail')} ${ICONS.arrow}</span>
             </div>
           </article>
         `
@@ -203,11 +280,12 @@
 
   // Komponen banner CTA
   function renderCtaBox(title, desc, unitValue = '') {
+    const d = DATA();
     return `
       <section class="section section--compact">
         <div class="container">
           <div class="cta-box">
-            <img class="cta-box-bg" src="assets/cta-bali.jpg" alt="Lanskap hijau Bali" loading="lazy" />
+            <img class="cta-box-bg" src="assets/cta-bali.jpg" alt="Bali landscape" loading="lazy" />
             <div class="cta-box-scrim"></div>
             <div class="cta-box-content">
               <h2>${title}</h2>
@@ -215,10 +293,10 @@
             </div>
             <div class="cta-box-actions">
               <button type="button" class="btn btn--white btn--lg" data-inquire-unit="${unitValue}">
-                Hubungi Kami ${ICONS.arrow}
+                ${t('navContact')} ${ICONS.arrow}
               </button>
-              <a href="mailto:${DATA.company.email}" class="btn btn--outline-light btn--lg">
-                Email Resmi
+              <a href="mailto:${d.company.email}" class="btn btn--outline-light btn--lg">
+                ${t('ctaOfficialEmail')}
               </a>
             </div>
           </div>
@@ -229,25 +307,26 @@
 
   // Halaman 1: Beranda
   function renderHome() {
+    const d = DATA();
     appRoot.innerHTML = `
       <!-- Hero -->
       <section class="hero">
-        <img class="hero-bg" src="assets/hero-bali.jpg" alt="Pura Ulun Danu Beratan Bali saat matahari terbit" />
+        <img class="hero-bg" src="assets/hero-bali.jpg" alt="Pura Ulun Danu Beratan Bali" />
         <div class="hero-scrim"></div>
         <div class="container">
           <div class="hero-content">
             <div class="hero-badge">
               <span class="hero-badge-dot"></span>
-              <span>PT Bintang Bali Bina Persada &bull; Bali, Indonesia</span>
+              <span class="notranslate">${t('heroBadge')}</span>
             </div>
-            <h1 class="hero-title">${DATA.company.heroTitle}</h1>
-            <p class="hero-desc">${DATA.company.heroSubtitle}</p>
+            <h1 class="hero-title">${d.company.heroTitle}</h1>
+            <p class="hero-desc">${d.company.heroSubtitle}</p>
             <div class="hero-actions">
               <a href="#unit-usaha" class="btn btn--gold btn--lg">
-                Jelajahi Unit Usaha ${ICONS.arrow}
+                ${t('heroBtnUnits')} ${ICONS.arrow}
               </a>
               <a href="#kontak" class="btn btn--outline-light btn--lg">
-                Konsultasi &amp; Kolaborasi
+                ${t('heroBtnConsult')}
               </a>
             </div>
           </div>
@@ -258,7 +337,7 @@
       <div class="metrics-strip">
         <div class="container">
           <div class="metrics-card">
-            ${DATA.metrics
+            ${d.metrics
               .map(
                 (m) => `
               <div class="metric-item">
@@ -276,14 +355,12 @@
       <section class="section">
         <div class="container">
           <div class="section-head section-head--center">
-            <span class="eyebrow">Mulai dari Kebutuhan Anda</span>
-            <h2 class="section-title">Bagaimana B3P Dapat Membantu Anda?</h2>
-            <p class="section-subtitle">
-              Pilih bidang yang paling relevan dengan kebutuhan institusi, bisnis, atau perjalanan Anda untuk langsung terhubung dengan unit usaha yang tepat.
-            </p>
+            <span class="eyebrow">${t('needsEyebrow')}</span>
+            <h2 class="section-title">${t('needsTitle')}</h2>
+            <p class="section-subtitle">${t('needsSub')}</p>
           </div>
           <div class="needs-grid">
-            ${DATA.customerNeeds
+            ${d.customerNeeds
               .map(
                 (n) => `
               <a href="#${n.route}" class="need-card">
@@ -305,13 +382,11 @@
         <div class="container">
           <div class="split-grid">
             <div>
-              <span class="eyebrow">Tentang Kami</span>
-              <h2 class="section-title">Ekosistem Bisnis &amp; Inovasi yang Berakar di Bali</h2>
-              <p class="section-subtitle">
-                PT Bintang Bali Bina Persada (B3P) dibangun bukan sekadar sebagai penyedia jasa, melainkan sebagai <strong>business and innovation ecosystem</strong> yang menghubungkan pendidikan, penelitian, teknologi, penerbitan, agrikultur, dan hospitality agar menghasilkan dampak terukur bagi masyarakat.
-              </p>
+              <span class="eyebrow">${t('aboutEyebrow')}</span>
+              <h2 class="section-title">${t('aboutHomeTitle')}</h2>
+              <p class="section-subtitle">${t('aboutHomeDesc')}</p>
               <div class="value-list">
-                ${DATA.values
+                ${d.values
                   .map(
                     (v) => `
                   <div class="value-row">
@@ -327,19 +402,19 @@
               </div>
               <div style="display:flex; gap:12px; flex-wrap:wrap;">
                 <a href="#tentang/profil" class="btn btn--primary">
-                  Profil Lengkap B3P ${ICONS.arrow}
+                  ${t('aboutBtnFull')} ${ICONS.arrow}
                 </a>
                 <a href="#tentang/visi-misi" class="btn btn--outline">
-                  Visi &amp; Misi
+                  ${t('aboutBtnVisi')}
                 </a>
               </div>
             </div>
             <div class="media-frame">
-              <img src="assets/about-building.jpg" alt="Gedung PT Bintang Bali Bina Persada di Bali" loading="lazy" />
+              <img src="assets/about-building.jpg" alt="Gedung PT Bintang Bali Bina Persada" loading="lazy" />
               <div class="media-caption">
                 <div>
-                  <strong>Kantor Pusat &amp; Ekosistem B3P</strong>
-                  <div>Denpasar &amp; Badung, Bali</div>
+                  <strong>${t('hqCaptionTitle')}</strong>
+                  <div class="notranslate">${t('hqCaptionSub')}</div>
                 </div>
                 <a href="#tentang/manifesto" style="color:#f4a21c; font-weight:700; font-size:13px;">Manifesto &rarr;</a>
               </div>
@@ -353,14 +428,12 @@
         <div class="container">
           <div class="section-head section-head--split">
             <div>
-              <span class="eyebrow">Unit Usaha</span>
-              <h2 class="section-title">Empat Pilar untuk Kemajuan Bersama</h2>
-              <p class="section-subtitle">
-                Setiap unit usaha memiliki spesialisasi tersendiri namun saling terhubung untuk mengubah riset menjadi produk, pengalaman, dan keberlanjutan.
-              </p>
+              <span class="eyebrow">${t('unitsEyebrow')}</span>
+              <h2 class="section-title">${t('unitsHomeTitle')}</h2>
+              <p class="section-subtitle">${t('unitsHomeSub')}</p>
             </div>
             <a href="#unit-usaha" class="btn btn--outline">
-              Bandingkan Semua Unit ${ICONS.arrow}
+              ${t('unitsBtnCompare')} ${ICONS.arrow}
             </a>
           </div>
           ${renderUnitCards()}
@@ -372,14 +445,12 @@
         <div class="container">
           <div class="section-head section-head--split">
             <div>
-              <span class="eyebrow eyebrow--light">Filosofi Ekosistem B3P</span>
-              <h2 class="section-title">Dari Pengetahuan Menuju Dampak Nyata</h2>
-              <p class="section-subtitle">
-                Klik setiap tahapan di bawah ini untuk melihat bagaimana keempat unit usaha B3P bekerja sebagai satu siklus yang saling menguatkan.
-              </p>
+              <span class="eyebrow eyebrow--light">${t('cycleEyebrow')}</span>
+              <h2 class="section-title">${t('cycleHomeTitle')}</h2>
+              <p class="section-subtitle">${t('cycleHomeSub')}</p>
             </div>
             <a href="#tentang/filosofi" class="btn btn--outline-light">
-              Pelajari Filosofi ${ICONS.arrow}
+              ${t('cycleBtn')} ${ICONS.arrow}
             </a>
           </div>
           ${renderEcosystemCycle()}
@@ -391,23 +462,21 @@
         <div class="container">
           <div class="section-head section-head--split">
             <div>
-              <span class="eyebrow">Produk &amp; Brand Unggulan</span>
-              <h2 class="section-title">Solusi Nyata dari Setiap Unit Usaha</h2>
-              <p class="section-subtitle">
-                Klik kartu produk atau brand mana saja untuk melihat fitur, cara kerja, dan opsi kolaborasi.
-              </p>
+              <span class="eyebrow">${t('productsEyebrow')}</span>
+              <h2 class="section-title">${t('productsHomeTitle')}</h2>
+              <p class="section-subtitle">${t('productsHomeSub')}</p>
             </div>
             <a href="#produk" class="btn btn--outline">
-              Lihat Katalog Lengkap ${ICONS.arrow}
+              ${t('productsBtnAll')} ${ICONS.arrow}
             </a>
           </div>
 
-          <div class="filter-bar" role="tablist" aria-label="Filter kategori produk">
-            <button type="button" class="filter-btn ${state.productFilter === 'semua' ? 'active' : ''}" data-filter="semua">Semua (8)</button>
-            <button type="button" class="filter-btn ${state.productFilter === 'teknologi' ? 'active' : ''}" data-filter="teknologi">Teknologi &amp; IoT</button>
-            <button type="button" class="filter-btn ${state.productFilter === 'edukasi' ? 'active' : ''}" data-filter="edukasi">Edukasi &amp; Jurnal</button>
-            <button type="button" class="filter-btn ${state.productFilter === 'hospitality' ? 'active' : ''}" data-filter="hospitality">Hospitality</button>
-            <button type="button" class="filter-btn ${state.productFilter === 'agrikultur' ? 'active' : ''}" data-filter="agrikultur">Agrikultur</button>
+          <div class="filter-bar" role="tablist">
+            <button type="button" class="filter-btn ${state.productFilter === 'semua' ? 'active' : ''}" data-filter="semua">${t('filterAll')} (8)</button>
+            <button type="button" class="filter-btn ${state.productFilter === 'teknologi' ? 'active' : ''}" data-filter="teknologi">${t('filterTech')}</button>
+            <button type="button" class="filter-btn ${state.productFilter === 'edukasi' ? 'active' : ''}" data-filter="edukasi">${t('filterEdu')}</button>
+            <button type="button" class="filter-btn ${state.productFilter === 'hospitality' ? 'active' : ''}" data-filter="hospitality">${t('filterHosp')}</button>
+            <button type="button" class="filter-btn ${state.productFilter === 'agrikultur' ? 'active' : ''}" data-filter="agrikultur">${t('filterAgro')}</button>
           </div>
 
           <div id="productsGridWrap">
@@ -416,39 +485,21 @@
         </div>
       </section>
 
-      ${renderCtaBox(
-        'Bersama B3P, Menuju Bali yang Lebih Baik',
-        'Terbuka untuk kerja sama riset teknologi, penerbitan ilmiah, agrikultur berkelanjutan, hingga pengalaman hospitality khas Bali.'
-      )}
+      ${renderCtaBox(t('ctaHomeTitle'), t('ctaHomeDesc'))}
     `;
   }
 
   // Halaman 2: Tentang Kami (Profil, Visi Misi, Filosofi, Manifesto)
   function renderAbout(subtab = 'profil') {
+    const d = DATA();
     const validTabs = ['profil', 'visi-misi', 'filosofi', 'manifesto'];
     const current = validTabs.includes(subtab) ? subtab : 'profil';
 
     const bannerCopy = {
-      profil: {
-        crumb: 'Tentang Kami',
-        title: 'Tentang PT Bintang Bali Bina Persada',
-        desc: 'Membangun ekosistem bisnis dan inovasi berbasis pengetahuan, teknologi modern, serta kearifan lokal Bali.',
-      },
-      'visi-misi': {
-        crumb: 'Visi & Misi',
-        title: 'Arah dan Tujuan Kami untuk Bali',
-        desc: 'Berkomitmen menghadirkan inovasi berkelanjutan, SDM unggul, dan kontribusi nyata bagi masyarakat.',
-      },
-      filosofi: {
-        crumb: 'Filosofi Perusahaan',
-        title: 'Filosofi & Siklus Inovasi B3P',
-        desc: 'Fondasi nilai dan pemikiran yang menyatukan keempat unit usaha dalam satu ekosistem berkelanjutan.',
-      },
-      manifesto: {
-        crumb: 'The B3P Manifesto',
-        title: 'The Bintang Bali Manifesto',
-        desc: 'Prinsip-prinsip yang menuntun kami dalam mengejar pengetahuan, kreasi, dan dampak abadi bagi negeri.',
-      },
+      profil: { crumb: t('navAbout'), title: t('aboutHomeTitle'), desc: t('ddProfilDesc') },
+      'visi-misi': { crumb: t('tabVisi'), title: t('ddVisiTitle'), desc: t('ddVisiDesc') },
+      filosofi: { crumb: t('tabFilosofi'), title: t('ddFilosofiTitle'), desc: t('ddFilosofiDesc') },
+      manifesto: { crumb: t('tabManifesto'), title: t('ddManifestoTitle'), desc: t('ddManifestoDesc') },
     }[current];
 
     let tabBody = '';
@@ -459,17 +510,13 @@
           <div class="container">
             <div class="split-grid">
               <div>
-                <span class="eyebrow">Profil Singkat</span>
-                <h2 class="section-title">Lebih dari Penyedia Jasa—Sebuah Ekosistem Inovasi</h2>
-                <p class="section-subtitle" style="margin-bottom:16px;">
-                  <strong>PT Bintang Bali Bina Persada (B3P)</strong> adalah perusahaan berbasis pengetahuan, teknologi, kreativitas, dan pengembangan pengalaman yang dibangun untuk menghubungkan dunia pendidikan, penelitian, teknologi, industri, penerbitan, agrikultur, serta hospitality.
-                </p>
-                <p class="section-subtitle">
-                  B3P dikembangkan bukan hanya sebagai perusahaan yang menawarkan jasa, tetapi sebagai sebuah <em>business and innovation ecosystem</em> yang menghasilkan berbagai produk, pengetahuan, teknologi, dan pengalaman yang dapat dimanfaatkan oleh masyarakat, institusi pendidikan, industri, pemerintah, serta mitra strategis.
-                </p>
+                <span class="eyebrow">${t('aboutProfilEyebrow')}</span>
+                <h2 class="section-title">${t('aboutProfilTitle')}</h2>
+                <p class="section-subtitle" style="margin-bottom:16px;">${t('aboutProfilP1')}</p>
+                <p class="section-subtitle">${t('aboutProfilP2')}</p>
                 <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:28px;">
-                  <a href="#tentang/filosofi" class="btn btn--primary">Lihat Filosofi Kami ${ICONS.arrow}</a>
-                  <a href="#tentang/manifesto" class="btn btn--outline">Baca B3P Manifesto</a>
+                  <a href="#tentang/filosofi" class="btn btn--primary">${t('aboutSeePhilosophy')} ${ICONS.arrow}</a>
+                  <a href="#tentang/manifesto" class="btn btn--outline">${t('aboutReadManifesto')}</a>
                 </div>
               </div>
               <div class="media-frame">
@@ -482,14 +529,12 @@
         <section class="section section--sand">
           <div class="container">
             <div class="section-head section-head--center">
-              <span class="eyebrow">Nilai-Nilai Perusahaan</span>
-              <h2 class="section-title">Nilai yang Menjadi Landasan Kami</h2>
-              <p class="section-subtitle">
-                Kami menjunjung tinggi tiga nilai utama yang menjadi pedoman dalam setiap langkah, kolaborasi, dan karya kami.
-              </p>
+              <span class="eyebrow">${t('valuesEyebrow')}</span>
+              <h2 class="section-title">${t('valuesTitle')}</h2>
+              <p class="section-subtitle">${t('valuesSub')}</p>
             </div>
             <div class="cards-3">
-              ${DATA.values
+              ${d.values
                 .map(
                   (v) => `
                 <div class="info-card">
@@ -513,17 +558,17 @@
                 <img src="assets/visi-beach.jpg" alt="Pesisir alam Bali" />
               </div>
               <div class="vm-content">
-                <span class="eyebrow">Visi Perusahaan</span>
-                <p class="vm-quote">“${DATA.visionMission.vision}”</p>
+                <span class="eyebrow">${t('visionEyebrow')}</span>
+                <p class="vm-quote">“${d.visionMission.vision}”</p>
               </div>
             </div>
 
             <div class="vm-card vm-card--reverse">
               <div class="vm-content">
-                <span class="eyebrow">Misi Perusahaan</span>
-                <h2 class="section-title" style="font-size:28px; margin-bottom:18px;">Empat Langkah Utama Kami</h2>
+                <span class="eyebrow">${t('missionEyebrow')}</span>
+                <h2 class="section-title" style="font-size:28px; margin-bottom:18px;">${t('missionTitle')}</h2>
                 <div class="mission-list">
-                  ${DATA.visionMission.missions
+                  ${d.visionMission.missions
                     .map(
                       (m, i) => `
                     <div class="mission-item">
@@ -545,11 +590,11 @@
         <section class="section section--sand">
           <div class="container">
             <div class="section-head section-head--center">
-              <span class="eyebrow">Tujuan Strategis</span>
-              <h2 class="section-title">${DATA.visionMission.strategicGoal}</h2>
+              <span class="eyebrow">${t('strategicEyebrow')}</span>
+              <h2 class="section-title">${d.visionMission.strategicGoal}</h2>
             </div>
             <div class="cards-4">
-              ${DATA.visionMission.goals
+              ${d.visionMission.goals
                 .map(
                   (g) => `
                 <div class="info-card">
@@ -569,27 +614,25 @@
         <section class="section">
           <div class="container">
             <div class="quote-banner" style="margin-bottom:52px;">
-              <blockquote>
-                “B3P dibangun dengan pemikiran bahwa masa depan tidak hanya perlu diprediksi, tetapi perlu dirancang, dikembangkan, diajarkan, dan dibudidayakan.”
-              </blockquote>
-              <cite>Filosofi PT Bintang Bali Bina Persada</cite>
+              <blockquote>${t('philosophyQuote')}</blockquote>
+              <cite>${t('philosophyCite')}</cite>
             </div>
 
             <div class="section-head section-head--center">
-              <span class="eyebrow">Peran Antarunit</span>
-              <h2 class="section-title">Fungsi Berbeda, Satu Ekosistem Terhubung</h2>
-              <p class="section-subtitle">Setiap unit perusahaan mengemban peran spesifik yang saling melengkapi dari hulu ke hilir.</p>
+              <span class="eyebrow">${t('rolesEyebrow')}</span>
+              <h2 class="section-title">${t('rolesTitle')}</h2>
+              <p class="section-subtitle">${t('rolesSub')}</p>
             </div>
 
             <div class="cards-4">
-              ${DATA.units
+              ${d.units
                 .map(
                   (u) => `
                 <a href="#unit/${u.id}" class="info-card" style="text-align:center; align-items:center;">
                   <div class="unit-emblem" style="position:static; box-shadow:var(--shadow-sm); border:1px solid var(--border); margin-bottom:8px;">
                     <img src="${u.logo}" alt="Logo ${u.name}" />
                   </div>
-                  <h4>${u.name}</h4>
+                  <h4 class="notranslate">${u.name}</h4>
                   <p>${u.roleInPhilosophy}</p>
                 </a>
               `
@@ -602,11 +645,9 @@
         <section class="section section--navy">
           <div class="container">
             <div class="section-head section-head--center">
-              <span class="eyebrow eyebrow--light">Ekosistem Inovasi B3P</span>
-              <h2 class="section-title">Siklus yang Terbentuk</h2>
-              <p class="section-subtitle">
-                Alur ini memastikan bahwa setiap riset tidak berhenti pada publikasi, melainkan diwujudkan menjadi produk, dinikmati melalui pengalaman, dan membawa kebaikan terukur bagi masyarakat.
-              </p>
+              <span class="eyebrow eyebrow--light">${t('cycleEyebrow')}</span>
+              <h2 class="section-title">${t('cycleFormedTitle')}</h2>
+              <p class="section-subtitle">${t('cycleFormedSub')}</p>
             </div>
             ${renderEcosystemCycle()}
           </div>
@@ -618,44 +659,40 @@
           <div class="container">
             <div class="split-grid" style="margin-bottom:64px;">
               <div>
-                <span class="eyebrow">The Bintang Bali Manifesto</span>
-                <h2 class="section-title">Masa Depan yang Dirancang &amp; Dialami Secara Nyata</h2>
-                <p class="section-subtitle" style="margin-bottom:22px;">
-                  Di <strong>PT Bintang Bali Bina Persada</strong>, kami meyakini bahwa masa depan bukanlah sesuatu yang hanya dinanti—melainkan sesuatu yang dirancang, diajarkan, dibudidayakan, dan dialami secara nyata.
-                </p>
+                <span class="eyebrow notranslate">The Bintang Bali Manifesto</span>
+                <h2 class="section-title">${t('manifestoTitle')}</h2>
+                <p class="section-subtitle" style="margin-bottom:22px;">${t('manifestoIntro')}</p>
                 <div class="info-card info-card--sand">
-                  <h4 style="color:var(--navy-800); margin-bottom:6px;">Keyakinan Ekosistem Kami</h4>
-                  <p>
-                    Pengetahuan menginspirasi ide. Ide menciptakan inovasi. Inovasi melahirkan produk. Produk menciptakan pengalaman berharga. Dan pengalaman bermakna menghasilkan dampak nyata.
-                  </p>
+                  <h4 style="color:var(--navy-800); margin-bottom:6px;">${t('manifestoBeliefTitle')}</h4>
+                  <p>${t('manifestoBeliefBody')}</p>
                 </div>
               </div>
               <div class="media-frame">
-                <img src="assets/hero-bali.jpg" alt="Harmonisasi budaya Bali dan alam" />
+                <img src="assets/hero-bali.jpg" alt="Bali culture and nature" />
                 <div class="media-caption">
                   <div>
-                    <strong>Berakar pada Budaya, Digerakkan oleh Inovasi</strong>
-                    <div>Harmonisasi filosofi luhur Tri Hita Karana Bali dengan sains &amp; teknologi modern.</div>
+                    <strong>${t('manifestoTriTitle')}</strong>
+                    <div>${t('manifestoTriSub')}</div>
                   </div>
                 </div>
               </div>
             </div>
 
             <div class="section-head section-head--center">
-              <span class="eyebrow">Pilar Terpadu</span>
-              <h2 class="section-title">Setiap Unit Memiliki Peran</h2>
-              <p class="section-subtitle">Setiap divisi beroperasi sebagai pilar yang terarah dan saling melengkapi dalam misi terpadu kami.</p>
+              <span class="eyebrow">${t('manifestoPillarsEyebrow')}</span>
+              <h2 class="section-title">${t('manifestoPillarsTitle')}</h2>
+              <p class="section-subtitle">${t('manifestoPillarsSub')}</p>
             </div>
 
             <div class="cards-4" style="margin-bottom:56px;">
-              ${DATA.units
+              ${d.units
                 .map(
                   (u) => `
                 <a href="#unit/${u.id}" class="info-card">
                   <div class="unit-emblem" style="position:static; box-shadow:none; border:1px solid var(--border); margin-bottom:6px;">
                     <img src="${u.logo}" alt="Logo ${u.name}" />
                   </div>
-                  <h4>${u.name}</h4>
+                  <h4 class="notranslate">${u.name}</h4>
                   <p>${u.roleInManifesto}</p>
                 </a>
               `
@@ -664,10 +701,8 @@
             </div>
 
             <div class="quote-banner">
-              <blockquote>
-                “Bersama-sama, seluruh elemen ini membentuk <em>The Architecture of Excellence</em>—sebuah ekosistem di mana pengetahuan, teknologi, kreativitas, bisnis, dan pengalaman saling menguatkan satu sama lain secara berkelanjutan.”
-              </blockquote>
-              <cite>PT Bintang Bali Bina Persada</cite>
+              <blockquote>${t('manifestoQuote')}</blockquote>
+              <cite class="notranslate">PT Bintang Bali Bina Persada</cite>
             </div>
           </div>
         </section>
@@ -676,11 +711,11 @@
 
     appRoot.innerHTML = `
       <section class="page-banner">
-        <img class="page-banner-bg" src="assets/banner-ricefield.jpg" alt="Terasering hijau Bali" />
+        <img class="page-banner-bg" src="assets/banner-ricefield.jpg" alt="Bali rice terrace" />
         <div class="page-banner-scrim"></div>
         <div class="container page-banner-inner">
           <div class="breadcrumb">
-            <a href="#beranda">Beranda</a>
+            <a href="#beranda">${t('navHome')}</a>
             <span>&rsaquo;</span>
             <span class="current">${bannerCopy.crumb}</span>
           </div>
@@ -692,20 +727,17 @@
       <div class="subnav-bar">
         <div class="container">
           <div class="subnav-tabs" role="tablist">
-            <a href="#tentang/profil" class="subnav-tab ${current === 'profil' ? 'active' : ''}">Profil &amp; Nilai</a>
-            <a href="#tentang/visi-misi" class="subnav-tab ${current === 'visi-misi' ? 'active' : ''}">Visi &amp; Misi</a>
-            <a href="#tentang/filosofi" class="subnav-tab ${current === 'filosofi' ? 'active' : ''}">Filosofi &amp; Siklus</a>
-            <a href="#tentang/manifesto" class="subnav-tab ${current === 'manifesto' ? 'active' : ''}">The B3P Manifesto</a>
+            <a href="#tentang/profil" class="subnav-tab ${current === 'profil' ? 'active' : ''}">${t('tabProfil')}</a>
+            <a href="#tentang/visi-misi" class="subnav-tab ${current === 'visi-misi' ? 'active' : ''}">${t('tabVisi')}</a>
+            <a href="#tentang/filosofi" class="subnav-tab ${current === 'filosofi' ? 'active' : ''}">${t('tabFilosofi')}</a>
+            <a href="#tentang/manifesto" class="subnav-tab ${current === 'manifesto' ? 'active' : ''}">${t('tabManifesto')}</a>
           </div>
         </div>
       </div>
 
       ${tabBody}
 
-      ${renderCtaBox(
-        'Mulai Perjalanan & Kolaborasi Bersama Kami',
-        'Mari bersama membangun masa depan Bali yang lebih baik melalui inovasi, kolaborasi, dan keberlanjutan.'
-      )}
+      ${renderCtaBox(t('aboutCtaTitle'), t('aboutCtaDesc'))}
     `;
   }
 
@@ -713,18 +745,16 @@
   function renderUnitsOverview() {
     appRoot.innerHTML = `
       <section class="page-banner">
-        <img class="page-banner-bg" src="assets/office-modern.jpg" alt="Kantor modern PT B3P" />
+        <img class="page-banner-bg" src="assets/office-modern.jpg" alt="PT B3P office" />
         <div class="page-banner-scrim"></div>
         <div class="container page-banner-inner">
           <div class="breadcrumb">
-            <a href="#beranda">Beranda</a>
+            <a href="#beranda">${t('navHome')}</a>
             <span>&rsaquo;</span>
-            <span class="current">Unit Usaha</span>
+            <span class="current">${t('navUnits')}</span>
           </div>
-          <h1>Empat Pilar Unit Usaha B3P</h1>
-          <p>
-            B3P mengembangkan empat bidang utama—teknologi &amp; inovasi, pendidikan &amp; penerbitan, hospitality, serta agrikultur—yang saling terhubung dalam satu ekosistem perusahaan.
-          </p>
+          <h1>${t('unitsBannerTitle')}</h1>
+          <p>${t('unitsBannerDesc')}</p>
         </div>
       </section>
 
@@ -737,31 +767,29 @@
       <section class="section section--sand">
         <div class="container">
           <div class="section-head section-head--center">
-            <span class="eyebrow">Produk &amp; Brand Terkait</span>
-            <h2 class="section-title">Eksplorasi Seluruh Solusi Kami</h2>
-            <p class="section-subtitle">Pilih produk atau brand di bawah untuk melihat spesifikasi layanan dan alur kerja secara lengkap.</p>
+            <span class="eyebrow">${t('unitsExploreEyebrow')}</span>
+            <h2 class="section-title">${t('unitsExploreTitle')}</h2>
+            <p class="section-subtitle">${t('unitsExploreSub')}</p>
           </div>
           ${renderProductsGrid('semua')}
         </div>
       </section>
 
-      ${renderCtaBox(
-        'Bingung Memilih Unit yang Paling Tepat?',
-        'Sampaikan tujuan atau kebutuhan kolaborasi Anda—tim manajemen B3P akan menghubungkan Anda ke unit yang paling sesuai.'
-      )}
+      ${renderCtaBox(t('unitsCtaTitle'), t('unitsCtaDesc'))}
     `;
   }
 
   // Halaman 4: Detail masing-masing Unit Usaha
   function renderUnitDetail(unitId) {
-    const unit = DATA.units.find((u) => u.id === unitId);
+    const d = DATA();
+    const unit = d.units.find((u) => u.id === unitId);
     if (!unit) {
       renderUnitsOverview();
       return;
     }
 
     const unitProducts = unit.productIds
-      .map((pid) => DATA.products.find((p) => p.id === pid))
+      .map((pid) => d.products.find((p) => p.id === pid))
       .filter(Boolean);
 
     appRoot.innerHTML = `
@@ -770,14 +798,14 @@
         <div class="page-banner-scrim"></div>
         <div class="container page-banner-inner">
           <div class="breadcrumb">
-            <a href="#beranda">Beranda</a>
+            <a href="#beranda">${t('navHome')}</a>
             <span>&rsaquo;</span>
-            <a href="#unit-usaha">Unit Usaha</a>
+            <a href="#unit-usaha">${t('navUnits')}</a>
             <span>&rsaquo;</span>
-            <span class="current">${unit.name}</span>
+            <span class="current notranslate">${unit.name}</span>
           </div>
           <span class="eyebrow eyebrow--light" style="margin-bottom:10px;">${unit.sector}</span>
-          <h1>${unit.name}</h1>
+          <h1 class="notranslate">${unit.name}</h1>
           <p>${unit.tagline}</p>
         </div>
       </section>
@@ -785,8 +813,8 @@
       <!-- Tab pindah antar unit -->
       <div class="subnav-bar">
         <div class="container">
-          <div class="subnav-tabs">
-            ${DATA.units
+          <div class="subnav-tabs notranslate">
+            ${d.units
               .map(
                 (u) => `
               <a href="#unit/${u.id}" class="subnav-tab ${u.id === unit.id ? 'active' : ''}">${u.name}</a>
@@ -807,20 +835,20 @@
                   <img src="${unit.logo}" alt="Logo ${unit.name}" />
                 </div>
                 <div>
-                  <span class="eyebrow" style="margin-bottom:2px;">Tentang Unit Usaha</span>
-                  <h2 style="font-size:26px;">${unit.name}</h2>
+                  <span class="eyebrow" style="margin-bottom:2px;">${t('unitAboutEyebrow')}</span>
+                  <h2 class="notranslate" style="font-size:26px;">${unit.name}</h2>
                 </div>
               </div>
               <p class="section-subtitle" style="margin-bottom:24px;">${unit.fullDesc}</p>
               <div style="display:flex; gap:12px; flex-wrap:wrap;">
                 <button type="button" class="btn btn--primary" data-inquire-unit="${unit.contactValue}">
-                  Hubungi Tim ${unit.shortName} ${ICONS.arrow}
+                  ${t('unitContactBtn')} <span class="notranslate">${unit.shortName}</span> ${ICONS.arrow}
                 </button>
-                <a href="#produk" class="btn btn--outline">Lihat Semua Produk</a>
+                <a href="#produk" class="btn btn--outline">${t('unitAllProductsBtn')}</a>
               </div>
             </div>
             <div class="media-frame">
-              <img src="${unit.altImage}" alt="Aktivitas ${unit.name}" />
+              <img src="${unit.altImage}" alt="${unit.name}" />
             </div>
           </div>
         </div>
@@ -830,8 +858,8 @@
       <section class="section section--sand">
         <div class="container">
           <div class="section-head">
-            <span class="eyebrow">Fokus Program &amp; Layanan</span>
-            <h2 class="section-title">Apa yang Kami Kerjakan di ${unit.name}</h2>
+            <span class="eyebrow">${t('unitProgramsEyebrow')}</span>
+            <h2 class="section-title">${t('unitProgramsTitle')} <span class="notranslate">${unit.name}</span></h2>
           </div>
           <div class="cards-4">
             ${unit.services
@@ -854,9 +882,9 @@
         <div class="container">
           <div class="section-head section-head--split">
             <div>
-              <span class="eyebrow">Produk &amp; Brand Unggulan</span>
-              <h2 class="section-title">Solusi yang Dikembangkan ${unit.name}</h2>
-              <p class="section-subtitle">Klik kartu di bawah untuk melihat rincian fitur, alur kerja, dan manfaat tiap solusi.</p>
+              <span class="eyebrow">${t('productsEyebrow')}</span>
+              <h2 class="section-title">${t('unitSolutionsTitle')} <span class="notranslate">${unit.name}</span></h2>
+              <p class="section-subtitle">${t('unitSolutionsSub')}</p>
             </div>
           </div>
           <div class="${unitProducts.length === 2 ? 'units-grid' : 'cards-3'}">
@@ -870,9 +898,9 @@
                 </div>
                 <div class="product-card-body">
                   <span class="product-category">${p.subtitle}</span>
-                  <h3>${p.name}</h3>
+                  <h3 class="notranslate">${p.name}</h3>
                   <p>${p.shortDesc}</p>
-                  <span class="link-arrow">Buka Detail Lengkap ${ICONS.arrow}</span>
+                  <span class="link-arrow">${t('openFullDetail')} ${ICONS.arrow}</span>
                 </div>
               </article>
             `
@@ -886,7 +914,7 @@
       <section class="section section--sand">
         <div class="container">
           <div class="section-head section-head--center">
-            <span class="eyebrow">Metodologi &amp; Standar</span>
+            <span class="eyebrow">${t('unitMethodEyebrow')}</span>
             <h2 class="section-title">${unit.processTitle}</h2>
           </div>
           <div class="cards-5">
@@ -913,29 +941,27 @@
   function renderProductsPage() {
     appRoot.innerHTML = `
       <section class="page-banner">
-        <img class="page-banner-bg" src="assets/unit-lab.jpg" alt="Produk dan inovasi B3P" />
+        <img class="page-banner-bg" src="assets/unit-lab.jpg" alt="Produk B3P" />
         <div class="page-banner-scrim"></div>
         <div class="container page-banner-inner">
           <div class="breadcrumb">
-            <a href="#beranda">Beranda</a>
+            <a href="#beranda">${t('navHome')}</a>
             <span>&rsaquo;</span>
-            <span class="current">Produk &amp; Solusi</span>
+            <span class="current">${t('navProducts')}</span>
           </div>
-          <h1>Katalog Produk, Inovasi &amp; Brand</h1>
-          <p>
-            Temukan solusi teknologi pertanian, simulasi pembelajaran, penerbitan jurnal, villa tropis, hingga produk hortikultura dari seluruh unit usaha PT B3P.
-          </p>
+          <h1>${t('catalogTitle')}</h1>
+          <p>${t('catalogDesc')}</p>
         </div>
       </section>
 
       <section class="section">
         <div class="container">
           <div class="filter-bar" role="tablist">
-            <button type="button" class="filter-btn ${state.productFilter === 'semua' ? 'active' : ''}" data-filter="semua">Semua (8)</button>
-            <button type="button" class="filter-btn ${state.productFilter === 'teknologi' ? 'active' : ''}" data-filter="teknologi">Teknologi &amp; IoT (3)</button>
-            <button type="button" class="filter-btn ${state.productFilter === 'edukasi' ? 'active' : ''}" data-filter="edukasi">Edukasi &amp; Jurnal (2)</button>
-            <button type="button" class="filter-btn ${state.productFilter === 'hospitality' ? 'active' : ''}" data-filter="hospitality">Hospitality (2)</button>
-            <button type="button" class="filter-btn ${state.productFilter === 'agrikultur' ? 'active' : ''}" data-filter="agrikultur">Agrikultur (1)</button>
+            <button type="button" class="filter-btn ${state.productFilter === 'semua' ? 'active' : ''}" data-filter="semua">${t('filterAll')} (8)</button>
+            <button type="button" class="filter-btn ${state.productFilter === 'teknologi' ? 'active' : ''}" data-filter="teknologi">${t('filterTech')} (3)</button>
+            <button type="button" class="filter-btn ${state.productFilter === 'edukasi' ? 'active' : ''}" data-filter="edukasi">${t('filterEdu')} (2)</button>
+            <button type="button" class="filter-btn ${state.productFilter === 'hospitality' ? 'active' : ''}" data-filter="hospitality">${t('filterHosp')} (2)</button>
+            <button type="button" class="filter-btn ${state.productFilter === 'agrikultur' ? 'active' : ''}" data-filter="agrikultur">${t('filterAgro')} (1)</button>
           </div>
           <div id="productsGridWrap">
             ${renderProductsGrid(state.productFilter)}
@@ -943,23 +969,14 @@
         </div>
       </section>
 
-      ${renderCtaBox(
-        'Ingin Demo Produk atau Penawaran Kerja Sama?',
-        'Tim kami siap menjadwalkan presentasi, uji coba teknologi, atau kunjungan langsung ke lokasi di Bali.'
-      )}
+      ${renderCtaBox(t('catalogCtaTitle'), t('catalogCtaDesc'))}
     `;
   }
 
   // Halaman 6: Kontak & Formulir Kerja Sama
   function renderContact() {
-    const options = [
-      'Umum / Manajemen B3P',
-      'Bintang Bali Lab (Riset & Teknologi)',
-      'Bintang Bali Press (Penerbitan & Edukasi)',
-      'Bintang Bali Living Collection (Hospitality)',
-      'Bintang Bali Agro (Pertanian & Agrowisata)',
-    ];
-
+    const d = DATA();
+    const options = t('contactOptions');
     const selectedOpt = options.includes(state.prefillUnit) ? state.prefillUnit : options[0];
 
     appRoot.innerHTML = `
@@ -968,14 +985,12 @@
         <div class="page-banner-scrim"></div>
         <div class="container page-banner-inner">
           <div class="breadcrumb">
-            <a href="#beranda">Beranda</a>
+            <a href="#beranda">${t('navHome')}</a>
             <span>&rsaquo;</span>
-            <span class="current">Hubungi Kami</span>
+            <span class="current">${t('navContact')}</span>
           </div>
-          <h1>Mari Terhubung &amp; Berkolaborasi</h1>
-          <p>
-            Kami siap berdiskusi mengenai kerja sama riset, penerbitan ilmiah, agrikultur modern, reservasi hospitality, maupun kemitraan strategis.
-          </p>
+          <h1>${t('contactBannerTitle')}</h1>
+          <p>${t('contactBannerDesc')}</p>
         </div>
       </section>
 
@@ -983,69 +998,65 @@
         <div class="container">
           <div class="contact-grid">
             <div>
-              <span class="eyebrow">Informasi Kantor</span>
-              <h2 class="section-title" style="font-size:30px;">Kantor Pusat &amp; Layanan Mitra</h2>
-              <p class="section-subtitle">
-                Pintu kantor dan laboratorium kami terbuka bagi akademisi, peneliti, mitra industri, instansi pemerintah, serta masyarakat yang memiliki visi kemajuan bersama.
-              </p>
+              <span class="eyebrow">${t('contactInfoEyebrow')}</span>
+              <h2 class="section-title" style="font-size:30px;">${t('contactInfoTitle')}</h2>
+              <p class="section-subtitle">${t('contactInfoSub')}</p>
 
               <div class="contact-info-stack">
                 <div class="contact-info-card">
                   <div class="contact-info-icon">${ICONS.mapPin}</div>
                   <div>
-                    <strong>Alamat Kantor Pusat</strong>
-                    <p>${DATA.company.address}</p>
+                    <strong>${t('contactAddrLabel')}</strong>
+                    <p class="notranslate">${d.company.address}</p>
                   </div>
                 </div>
                 <div class="contact-info-card">
                   <div class="contact-info-icon">${ICONS.mail}</div>
                   <div>
-                    <strong>Surel Resmi (Email)</strong>
-                    <p>${DATA.company.email}<br />${DATA.company.partnershipEmail}</p>
+                    <strong>${t('contactEmailLabel')}</strong>
+                    <p class="notranslate">${d.company.email}<br />${d.company.partnershipEmail}</p>
                   </div>
                 </div>
                 <div class="contact-info-card">
                   <div class="contact-info-icon">${ICONS.phone}</div>
                   <div>
-                    <strong>Telepon &amp; WhatsApp</strong>
-                    <p>${DATA.company.phone} (Office)<br />${DATA.company.whatsapp} (WhatsApp Care)</p>
+                    <strong>${t('contactPhoneLabel')}</strong>
+                    <p class="notranslate">${d.company.phone} (Office)<br />${d.company.whatsapp} (WhatsApp Care)</p>
                   </div>
                 </div>
                 <div class="contact-info-card">
                   <div class="contact-info-icon">${ICONS.clock}</div>
                   <div>
-                    <strong>Jam Operasional</strong>
-                    <p>Senin – Jumat: 08.30 – 17.00 WITA<br />Sabtu: 09.00 – 13.00 WITA (Layanan Janji Temu)</p>
+                    <strong>${t('contactHoursLabel')}</strong>
+                    <p>${t('contactHoursVal')}</p>
                   </div>
                 </div>
               </div>
             </div>
 
             <div class="contact-form-card" id="contactFormWrap">
-              <h2 style="font-size:24px; margin-bottom:6px;">Kirimkan Pesan atau Pertanyaan</h2>
-              <p style="font-size:14.5px; color:var(--ink-600);">
-                Lengkapi formulir di bawah ini agar pesan Anda langsung diarahkan ke tim unit usaha terkait.
-              </p>
+              <h2 style="font-size:24px; margin-bottom:6px;">${t('formTitle')}</h2>
+              <p style="font-size:14.5px; color:var(--ink-600);">${t('formSub')}</p>
 
               <form class="form-grid" id="contactForm">
                 <div class="field">
-                  <label for="fName">Nama Lengkap <span>*</span></label>
-                  <input id="fName" name="name" type="text" required placeholder="Contoh: I Made Ari" />
+                  <label for="fName">${t('formName')} <span>*</span></label>
+                  <input id="fName" name="name" type="text" required placeholder="${t('formNamePh')}" />
                 </div>
 
                 <div class="form-row-2">
                   <div class="field">
-                    <label for="fEmail">Alamat Email <span>*</span></label>
-                    <input id="fEmail" name="email" type="email" required placeholder="nama@institusi.com" />
+                    <label for="fEmail">${t('formEmail')} <span>*</span></label>
+                    <input id="fEmail" name="email" type="email" required placeholder="${t('formEmailPh')}" />
                   </div>
                   <div class="field">
-                    <label for="fPhone">Nomor Telepon / WhatsApp</label>
+                    <label for="fPhone">${t('formPhone')}</label>
                     <input id="fPhone" name="phone" type="tel" placeholder="+62 812 3456 7890" />
                   </div>
                 </div>
 
                 <div class="field">
-                  <label for="fUnit">Unit Usaha yang Dituju <span>*</span></label>
+                  <label for="fUnit">${t('formUnit')} <span>*</span></label>
                   <select id="fUnit" name="unit" required>
                     ${options
                       .map(
@@ -1056,12 +1067,12 @@
                 </div>
 
                 <div class="field">
-                  <label for="fMessage">Pesan atau Topik Kerja Sama <span>*</span></label>
-                  <textarea id="fMessage" name="message" required placeholder="Tuliskan secara singkat kebutuhan riset, usulan publikasi jurnal, rencana reservasi, atau bentuk kerja sama yang Anda harapkan...">${state.prefillTopic}</textarea>
+                  <label for="fMessage">${t('formMsg')} <span>*</span></label>
+                  <textarea id="fMessage" name="message" required placeholder="${t('formMsgPh')}">${state.prefillTopic}</textarea>
                 </div>
 
                 <button type="submit" class="btn btn--primary btn--lg" style="width:100%;">
-                  Kirim Pesan Sekarang ${ICONS.arrow}
+                  ${t('formSubmit')} ${ICONS.arrow}
                 </button>
               </form>
             </div>
@@ -1081,11 +1092,11 @@
           <div style="width:52px;height:52px;border-radius:50%;background:#194d2b;color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;">
             ${ICONS.check}
           </div>
-          <h3>Terima Kasih, ${escapeHtml(String(name))}!</h3>
+          <h3>${t('formSuccessTitle')} ${escapeHtml(String(name))}!</h3>
           <p style="font-size:15px; margin-bottom:20px;">
-            Pesan Anda telah diterima dan diarahkan kepada tim <strong>${escapeHtml(String(unit))}</strong>. Kami akan menghubungi Anda kembali dalam 1 hari kerja (WITA).
+            ${t('formSuccessBody1')} <strong>${escapeHtml(String(unit))}</strong>. ${t('formSuccessBody2')}
           </p>
-          <button type="button" class="btn btn--primary" id="resetContactBtn">Kirim Pesan Lainnya</button>
+          <button type="button" class="btn btn--primary" id="resetContactBtn">${t('formReset')}</button>
         </div>
       `;
       state.prefillUnit = '';
@@ -1096,17 +1107,18 @@
 
   // Modal detail produk / brand
   function openProductModal(productId) {
-    const p = DATA.products.find((item) => item.id === productId);
+    const d = DATA();
+    const p = d.products.find((item) => item.id === productId);
     if (!p) return;
-    const unit = DATA.units.find((u) => u.id === p.unitId);
+    const unit = d.units.find((u) => u.id === p.unitId);
 
     productModalBox.innerHTML = `
       <div class="modal-header">
         <div style="display:flex; align-items:center; gap:10px;">
-          <span class="search-type-badge">${p.unitName}</span>
+          <span class="search-type-badge notranslate">${p.unitName}</span>
           <span style="font-size:13px; color:var(--ink-500);">${p.category}</span>
         </div>
-        <button type="button" class="modal-close" id="closeProductModalBtn" aria-label="Tutup detail produk">
+        <button type="button" class="modal-close" id="closeProductModalBtn" aria-label="Close">
           ${ICONS.close}
         </button>
       </div>
@@ -1115,19 +1127,19 @@
         <img src="${p.image}" alt="${p.name}" />
         <div class="product-modal-hero-text">
           <span style="font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--gold-400);">${p.subtitle}</span>
-          <h2>${p.name}</h2>
+          <h2 class="notranslate">${p.name}</h2>
           <p>${p.shortDesc}</p>
         </div>
       </div>
 
       <div class="product-modal-body">
         <div>
-          <div class="modal-section-title">Tentang ${p.name}</div>
+          <div class="modal-section-title">${t('modalAbout')} <span class="notranslate">${p.name}</span></div>
           <p style="font-size:15px; color:var(--ink-700); line-height:1.7;">${p.about}</p>
         </div>
 
         <div>
-          <div class="modal-section-title">Fitur &amp; Keunggulan Utama</div>
+          <div class="modal-section-title">${t('modalFeatures')}</div>
           <div class="modal-features">
             ${p.features
               .map(
@@ -1143,7 +1155,7 @@
         </div>
 
         <div>
-          <div class="modal-section-title">Alur Kerja &amp; Pengalaman</div>
+          <div class="modal-section-title">${t('modalWorkflow')}</div>
           <div class="modal-steps">
             ${p.workflow
               .map(
@@ -1156,19 +1168,15 @@
         </div>
 
         <div>
-          <div class="modal-section-title">Cocok Untuk</div>
+          <div class="modal-section-title">${t('modalAudience')}</div>
           <p style="font-size:14.5px; color:var(--ink-700);">${p.audience}</p>
         </div>
       </div>
 
       <div class="product-modal-footer">
-        <a href="#unit/${p.unitId}" class="link-arrow" id="modalGoUnit">Kunjungi ${p.unitName} ${ICONS.arrow}</a>
-        <button
-          type="button"
-          class="btn btn--primary"
-          id="modalInquireBtn"
-        >
-          Diskusikan ${p.name} ${ICONS.arrow}
+        <a href="#unit/${p.unitId}" class="link-arrow" id="modalGoUnit">${t('modalVisit')} <span class="notranslate">${p.unitName}</span> ${ICONS.arrow}</a>
+        <button type="button" class="btn btn--primary" id="modalInquireBtn">
+          ${t('modalDiscuss')} <span class="notranslate">${p.name}</span> ${ICONS.arrow}
         </button>
       </div>
     `;
@@ -1179,30 +1187,31 @@
     document.getElementById('closeProductModalBtn').addEventListener('click', closeAllModals);
     document.getElementById('modalGoUnit').addEventListener('click', closeAllModals);
     document.getElementById('modalInquireBtn').addEventListener('click', () => {
-      goToContact(unit ? unit.contactValue : '', `Halo tim B3P, saya tertarik untuk mengetahui lebih lanjut / berkolaborasi terkait ${p.name}.`);
+      goToContact(unit ? unit.contactValue : '', `${t('modalPrefillPrefix')} ${p.name}.`);
     });
   }
 
   // Modal pencarian cepat
   function getSearchIndex() {
+    const d = DATA();
     const items = [
-      { title: 'Tentang Kami — Profil & Nilai Perusahaan', sub: 'Sekilas PT Bintang Bali Bina Persada', type: 'Perusahaan', action: () => navigate('tentang/profil') },
-      { title: 'Visi, Misi & Tujuan Strategis', sub: 'Arah jangka panjang B3P untuk Bali & Indonesia', type: 'Perusahaan', action: () => navigate('tentang/visi-misi') },
-      { title: 'Filosofi & Siklus Inovasi B3P', sub: 'Knowledge • Innovation • Product • Experience • Impact', type: 'Perusahaan', action: () => navigate('tentang/filosofi') },
-      { title: 'The B3P Manifesto', sub: 'Tri Hita Karana & The Architecture of Excellence', type: 'Perusahaan', action: () => navigate('tentang/manifesto') },
-      { title: 'Hubungi Kami & Alamat Kantor Pusat', sub: 'Jl. Sunset Road No. 88, Badung & Denpasar, Bali', type: 'Kontak', action: () => navigate('kontak') },
+      { title: t('ddProfilTitle'), sub: t('ddProfilDesc'), type: t('searchTypeCompany'), action: () => navigate('tentang/profil') },
+      { title: t('ddVisiTitle'), sub: t('ddVisiDesc'), type: t('searchTypeCompany'), action: () => navigate('tentang/visi-misi') },
+      { title: t('ddFilosofiTitle'), sub: t('ddFilosofiDesc'), type: t('searchTypeCompany'), action: () => navigate('tentang/filosofi') },
+      { title: t('ddManifestoTitle'), sub: t('ddManifestoDesc'), type: t('searchTypeCompany'), action: () => navigate('tentang/manifesto') },
+      { title: t('navContact'), sub: d.company.address, type: t('searchTypeContact'), action: () => navigate('kontak') },
     ];
 
-    DATA.units.forEach((u) => {
+    d.units.forEach((u) => {
       items.push({
         title: u.name,
         sub: `${u.sector} — ${u.shortDesc}`,
-        type: 'Unit Usaha',
+        type: t('searchTypeUnit'),
         action: () => navigate(`unit/${u.id}`),
       });
     });
 
-    DATA.products.forEach((p) => {
+    d.products.forEach((p) => {
       items.push({
         title: `${p.name} (${p.unitName})`,
         sub: `${p.subtitle} — ${p.shortDesc}`,
@@ -1222,7 +1231,7 @@
       : index.slice(0, 8);
 
     if (!matches.length) {
-      searchResults.innerHTML = `<div style="padding:28px; text-align:center; color:var(--ink-500); font-size:14px;">Tidak ditemukan hasil untuk "<strong>${escapeHtml(query)}</strong>". Coba kata kunci: TOYA, jurnal, villa, agro, atau visi.</div>`;
+      searchResults.innerHTML = `<div style="padding:28px; text-align:center; color:var(--ink-500); font-size:14px;">${t('searchEmpty')} "<strong>${escapeHtml(query)}</strong>". ${t('searchHint')}</div>`;
       return;
     }
 
@@ -1274,7 +1283,7 @@
     });
   }
 
-  function handleRoute() {
+  function handleRoute(shouldScroll = true) {
     const raw = (window.location.hash || '#beranda').replace(/^#/, '');
     const [section, sub] = raw.split('/');
 
@@ -1306,7 +1315,10 @@
       renderHome();
     }
 
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (shouldScroll) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    I18N.reapplyIfExternal();
   }
 
   // Event klik untuk komponen dinamis di dalam appRoot
@@ -1359,8 +1371,27 @@
     }
   });
 
+  // Event pemilih bahasa (header & mobile drawer)
+  langTriggerBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = langSwitcher.classList.toggle('open');
+    langTriggerBtn.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  document.addEventListener('click', (e) => {
+    const langBtn = e.target.closest('[data-select-lang]');
+    if (langBtn) {
+      handleLanguagePick(langBtn.dataset.selectLang);
+      return;
+    }
+    if (!e.target.closest('#langSwitcher')) {
+      langSwitcher.classList.remove('open');
+      langTriggerBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
   // Event global
-  window.addEventListener('hashchange', handleRoute);
+  window.addEventListener('hashchange', () => handleRoute(true));
   window.addEventListener('scroll', () => {
     siteHeader.classList.toggle('scrolled', window.scrollY > 12);
   });
@@ -1381,6 +1412,7 @@
       openSearchModal();
     } else if (e.key === 'Escape') {
       closeAllModals();
+      langSwitcher.classList.remove('open');
     }
   });
 
@@ -1391,6 +1423,8 @@
   });
 
   // Inisialisasi awal
-  initMegaMenu();
-  handleRoute();
+  document.documentElement.lang = I18N.getLang();
+  document.documentElement.dir = I18N.getLang() === 'ar' ? 'rtl' : 'ltr';
+  applyStaticTranslations();
+  handleRoute(true);
 })();

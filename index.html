@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PT Bintang Bali Bina Persada (B3P) — Ekosistem Inovasi, Edukasi, Hospitality & Agrikultur</title>
+  <title>PT Bintang Bali Bina Persada (B3P) — Ekosistem Inovasi, Edukasi, Hospitality &amp; Agrikultur</title>
   <meta
     name="description"
     content="PT Bintang Bali Bina Persada (PT B3P) adalah perusahaan berbasis pengetahuan dan inovasi di Bali yang menaungi Bintang Bali Lab, Bintang Bali Press, Bintang Bali Living Collection, dan Bintang Bali Agro."
@@ -17,6 +17,9 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+  <!-- Wadah tersembunyi untuk Google Translate bahasa wisatawan asing -->
+  <div id="google_translate_element" class="gt-hidden" aria-hidden="true"></div>
+
   <!-- Header & Navigasi -->
   <header class="site-header" id="siteHeader">
     <div class="container header-inner">
@@ -25,63 +28,73 @@
           <img src="assets/logo-b3p.png" alt="Logo PT Bintang Bali Bina Persada" />
         </div>
         <div class="brand-text">
-          <span class="brand-name">PT Bintang Bali Bina Persada</span>
-          <span class="brand-sub">B3P Innovation Ecosystem</span>
+          <span class="brand-name notranslate">PT Bintang Bali Bina Persada</span>
+          <span class="brand-sub" data-i18n="brandSub">Ekosistem Inovasi B3P</span>
         </div>
       </a>
 
       <!-- Navigasi Utama -->
       <nav class="nav-desktop" aria-label="Navigasi Utama">
         <div class="nav-item">
-          <a href="#beranda" class="nav-link" data-nav="beranda">Beranda</a>
+          <a href="#beranda" class="nav-link" data-nav="beranda" data-i18n="navHome">Beranda</a>
         </div>
 
         <div class="nav-item">
           <a href="#tentang/profil" class="nav-link" data-nav="tentang">
-            Tentang Kami
+            <span data-i18n="navAbout">Tentang Kami</span>
             <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </a>
           <div class="dropdown-panel" role="menu">
             <a href="#tentang/profil" class="dropdown-link">
-              <strong>Profil &amp; Nilai Perusahaan</strong>
-              <span>Sekilas B3P dan tiga nilai landasan kami</span>
+              <strong data-i18n="ddProfilTitle">Profil &amp; Nilai Perusahaan</strong>
+              <span data-i18n="ddProfilDesc">Sekilas B3P dan tiga nilai landasan kami</span>
             </a>
             <a href="#tentang/visi-misi" class="dropdown-link">
-              <strong>Visi, Misi &amp; Tujuan Strategis</strong>
-              <span>Arah jangka panjang B3P untuk Bali &amp; Indonesia</span>
+              <strong data-i18n="ddVisiTitle">Visi, Misi &amp; Tujuan Strategis</strong>
+              <span data-i18n="ddVisiDesc">Arah jangka panjang B3P untuk Bali &amp; Indonesia</span>
             </a>
             <a href="#tentang/filosofi" class="dropdown-link">
-              <strong>Filosofi &amp; Siklus Inovasi</strong>
-              <span>Alur Knowledge hingga Impact lintas unit usaha</span>
+              <strong data-i18n="ddFilosofiTitle">Filosofi &amp; Siklus Inovasi</strong>
+              <span data-i18n="ddFilosofiDesc">Alur Knowledge hingga Impact lintas unit usaha</span>
             </a>
             <a href="#tentang/manifesto" class="dropdown-link">
-              <strong>The B3P Manifesto</strong>
-              <span>Harmonisasi Tri Hita Karana &amp; teknologi modern</span>
+              <strong data-i18n="ddManifestoTitle">The B3P Manifesto</strong>
+              <span data-i18n="ddManifestoDesc">Harmonisasi Tri Hita Karana &amp; teknologi modern</span>
             </a>
           </div>
         </div>
 
         <div class="nav-item">
           <a href="#unit-usaha" class="nav-link" data-nav="unit">
-            Unit Usaha
+            <span data-i18n="navUnits">Unit Usaha</span>
             <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </a>
           <div class="dropdown-panel dropdown-panel--mega" role="menu" id="megaUnitsMenu"></div>
         </div>
 
         <div class="nav-item">
-          <a href="#produk" class="nav-link" data-nav="produk">Produk &amp; Solusi</a>
+          <a href="#produk" class="nav-link" data-nav="produk" data-i18n="navProducts">Produk &amp; Solusi</a>
         </div>
       </nav>
 
       <div class="header-actions">
+        <!-- Pemilih Bahasa (ID, EN & Wisatawan Internasional) -->
+        <div class="lang-switcher notranslate" id="langSwitcher">
+          <button type="button" class="lang-trigger" id="langTriggerBtn" aria-haspopup="true" aria-expanded="false" aria-label="Pilih bahasa website">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+            <span id="currentLangCode">ID</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="lang-dropdown" id="langDropdown" role="menu"></div>
+        </div>
+
         <button type="button" class="search-trigger" id="openSearchBtn" aria-label="Cari unit usaha atau produk">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <span>Cari...</span>
+          <span data-i18n="searchPlaceholderBtn">Cari...</span>
           <span class="search-kbd">⌘K</span>
         </button>
 
-        <a href="#kontak" class="btn btn--primary btn--sm" data-nav="kontak">
+        <a href="#kontak" class="btn btn--primary btn--sm" data-nav="kontak" data-i18n="navContact">
           Hubungi Kami
         </a>
 
@@ -95,24 +108,27 @@
   <!-- Menu Mobile -->
   <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
     <div class="mobile-nav-list">
-      <a href="#beranda" class="mobile-nav-link">Beranda</a>
-      <a href="#tentang/profil" class="mobile-nav-link">Tentang Kami</a>
+      <a href="#beranda" class="mobile-nav-link" data-i18n="navHome">Beranda</a>
+      <a href="#tentang/profil" class="mobile-nav-link" data-i18n="navAbout">Tentang Kami</a>
       <div class="mobile-sublinks">
-        <a href="#tentang/profil">Profil &amp; Nilai Perusahaan</a>
-        <a href="#tentang/visi-misi">Visi &amp; Misi</a>
-        <a href="#tentang/filosofi">Filosofi Perusahaan</a>
-        <a href="#tentang/manifesto">The B3P Manifesto</a>
+        <a href="#tentang/profil" data-i18n="ddProfilTitle">Profil &amp; Nilai Perusahaan</a>
+        <a href="#tentang/visi-misi" data-i18n="footerVisi">Visi &amp; Misi</a>
+        <a href="#tentang/filosofi" data-i18n="footerFilosofi">Filosofi Perusahaan</a>
+        <a href="#tentang/manifesto" data-i18n="footerManifesto">The B3P Manifesto</a>
       </div>
-      <a href="#unit-usaha" class="mobile-nav-link">Unit Usaha</a>
-      <div class="mobile-sublinks">
+      <a href="#unit-usaha" class="mobile-nav-link" data-i18n="navUnits">Unit Usaha</a>
+      <div class="mobile-sublinks notranslate">
         <a href="#unit/lab">Bintang Bali Lab</a>
         <a href="#unit/press">Bintang Bali Press</a>
         <a href="#unit/living">Bintang Bali Living Collection</a>
         <a href="#unit/agro">Bintang Bali Agro</a>
       </div>
-      <a href="#produk" class="mobile-nav-link">Produk &amp; Solusi</a>
+      <a href="#produk" class="mobile-nav-link" data-i18n="navProducts">Produk &amp; Solusi</a>
+
+      <div class="mobile-lang-box notranslate" id="mobileLangBox"></div>
+
       <div style="margin-top: 16px;">
-        <a href="#kontak" class="btn btn--primary" style="width: 100%;">Hubungi Kami</a>
+        <a href="#kontak" class="btn btn--primary" style="width: 100%;" data-i18n="navContact">Hubungi Kami</a>
       </div>
     </div>
   </div>
@@ -130,60 +146,60 @@
               <img src="assets/logo-b3p.png" alt="Logo PT Bintang Bali Bina Persada" />
             </div>
             <div class="brand-text">
-              <span class="brand-name" style="color: #fff;">PT Bintang Bali Bina Persada</span>
-              <span class="brand-sub">Bali, Indonesia</span>
+              <span class="brand-name notranslate" style="color: #fff;">PT Bintang Bali Bina Persada</span>
+              <span class="brand-sub notranslate">Bali, Indonesia</span>
             </div>
           </a>
-          <p class="footer-tagline">Enriching Education, Empowering Expertise, Elevating Experience.</p>
-          <p class="footer-brand-desc">
+          <p class="footer-tagline notranslate">Enriching Education, Empowering Expertise, Elevating Experience.</p>
+          <p class="footer-brand-desc" data-i18n="footerDesc">
             Menghubungkan dunia pendidikan, penelitian, teknologi, industri, penerbitan, agrikultur, serta hospitality dalam satu ekosistem inovasi yang berkelanjutan.
           </p>
         </div>
 
         <div class="footer-col">
-          <h4>Perusahaan</h4>
+          <h4 data-i18n="footerColCompany">Perusahaan</h4>
           <ul class="footer-links">
-            <li><a href="#beranda">Beranda</a></li>
-            <li><a href="#tentang/profil">Profil Perusahaan</a></li>
-            <li><a href="#tentang/visi-misi">Visi &amp; Misi</a></li>
-            <li><a href="#tentang/filosofi">Filosofi Perusahaan</a></li>
-            <li><a href="#tentang/manifesto">The B3P Manifesto</a></li>
+            <li><a href="#beranda" data-i18n="navHome">Beranda</a></li>
+            <li><a href="#tentang/profil" data-i18n="footerProfil">Profil Perusahaan</a></li>
+            <li><a href="#tentang/visi-misi" data-i18n="footerVisi">Visi &amp; Misi</a></li>
+            <li><a href="#tentang/filosofi" data-i18n="footerFilosofi">Filosofi Perusahaan</a></li>
+            <li><a href="#tentang/manifesto" data-i18n="footerManifesto">The B3P Manifesto</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <h4>Unit Usaha</h4>
+          <h4 data-i18n="footerColUnits">Unit Usaha</h4>
           <ul class="footer-links">
-            <li><a href="#unit/lab">Bintang Bali Lab</a></li>
-            <li><a href="#unit/press">Bintang Bali Press</a></li>
-            <li><a href="#unit/living">Bintang Bali Living Collection</a></li>
-            <li><a href="#unit/agro">Bintang Bali Agro</a></li>
-            <li><a href="#produk">Semua Produk &amp; Solusi</a></li>
+            <li><a href="#unit/lab" class="notranslate">Bintang Bali Lab</a></li>
+            <li><a href="#unit/press" class="notranslate">Bintang Bali Press</a></li>
+            <li><a href="#unit/living" class="notranslate">Bintang Bali Living Collection</a></li>
+            <li><a href="#unit/agro" class="notranslate">Bintang Bali Agro</a></li>
+            <li><a href="#produk" data-i18n="footerAllProducts">Semua Produk &amp; Solusi</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <h4>Kantor Pusat</h4>
+          <h4 data-i18n="footerColOffice">Kantor Pusat</h4>
           <ul class="footer-contact-list">
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-              <span>Kompleks Inovasi Terpadu B3P, Jl. Sunset Road No. 88, Badung &amp; Denpasar, Bali 80361</span>
+              <span class="notranslate">Kompleks Inovasi Terpadu B3P, Jl. Sunset Road No. 88, Badung &amp; Denpasar, Bali 80361</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-              <span>info@bintangbalibp.com</span>
+              <span class="notranslate">info@bintangbalibp.com</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-              <span>+62 361 8900 123 (Office)</span>
+              <span class="notranslate">+62 361 8900 123 (Office)</span>
             </li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>&copy; 2026 PT Bintang Bali Bina Persada. All rights reserved.</span>
-        <span class="footer-cycle">Knowledge &bull; Innovation &bull; Product &bull; Experience &bull; Impact</span>
+        <span class="notranslate">&copy; 2026 PT Bintang Bali Bina Persada. All rights reserved.</span>
+        <span class="footer-cycle notranslate">Knowledge &bull; Innovation &bull; Product &bull; Experience &bull; Impact</span>
       </div>
     </div>
   </footer>
@@ -208,6 +224,7 @@
   </div>
 
   <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
