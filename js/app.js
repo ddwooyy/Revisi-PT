@@ -1,8 +1,4 @@
-/* ==========================================================================
-   PT Bintang Bali Bina Persada (B3P) — Interactive SPA Application
-   Clean routing, executive mega-menu, ecosystem explorer, product detail modal,
-   live search, and unit-routed contact form.
-   ========================================================================== */
+// Logika utama website PT B3P: perpindahan halaman (routing), filter produk, modal detail, pencarian, dan form kontak.
 
 (function () {
   const DATA = window.B3P_DATA;
@@ -15,7 +11,7 @@
     prefillTopic: '',
   };
 
-  // Crisp inline SVG icon library (consistent stroke weight & visual language)
+  // Kumpulan ikon SVG
   const ICONS = {
     arrow: `<svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
     check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
@@ -37,7 +33,7 @@
     close: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
   };
 
-  // DOM References
+  // Elemen DOM utama
   const appRoot = document.getElementById('appRoot');
   const siteHeader = document.getElementById('siteHeader');
   const megaUnitsMenu = document.getElementById('megaUnitsMenu');
@@ -49,7 +45,7 @@
   const productModal = document.getElementById('productModal');
   const productModalBox = document.getElementById('productModalBox');
 
-  // Helper: Navigate programmatically
+  // Fungsi bantu pindah halaman
   function navigate(hash) {
     window.location.hash = hash.startsWith('#') ? hash : '#' + hash;
   }
@@ -61,7 +57,7 @@
     navigate('kontak');
   }
 
-  // Render Header Mega Menu
+  // Isi mega-menu Unit Usaha di header
   function initMegaMenu() {
     megaUnitsMenu.innerHTML = `
       <div class="mega-grid">
@@ -88,7 +84,7 @@
     `;
   }
 
-  // Reusable Component: 4 Unit Cards
+  // Komponen kartu 4 unit usaha
   function renderUnitCards() {
     return `
       <div class="units-grid">
@@ -135,7 +131,7 @@
     `;
   }
 
-  // Reusable Component: Interactive Innovation Cycle
+  // Komponen siklus ekosistem inovasi (interaktif)
   function renderEcosystemCycle() {
     const active = DATA.ecosystemCycle[state.activeCycleIndex];
     return `
@@ -174,7 +170,7 @@
     `;
   }
 
-  // Reusable Component: Filterable Products Grid
+  // Komponen grid produk sesuai filter
   function renderProductsGrid(filterKey) {
     const items =
       filterKey === 'semua'
@@ -205,7 +201,7 @@
     `;
   }
 
-  // Reusable Component: CTA Banner
+  // Komponen banner CTA
   function renderCtaBox(title, desc, unitValue = '') {
     return `
       <section class="section section--compact">
@@ -231,9 +227,7 @@
     `;
   }
 
-  // =========================================================================
-  // VIEW 1: BERANDA (HOME)
-  // =========================================================================
+  // Halaman 1: Beranda
   function renderHome() {
     appRoot.innerHTML = `
       <!-- Hero -->
@@ -260,7 +254,7 @@
         </div>
       </section>
 
-      <!-- Floating Trust & Scale Metrics -->
+      <!-- Ringkasan angka B3P -->
       <div class="metrics-strip">
         <div class="container">
           <div class="metrics-card">
@@ -278,7 +272,7 @@
         </div>
       </div>
 
-      <!-- Customer Wayfinding: Instant Clarity for Visitors -->
+      <!-- Panduan kebutuhan pengunjung -->
       <section class="section">
         <div class="container">
           <div class="section-head section-head--center">
@@ -306,7 +300,7 @@
         </div>
       </section>
 
-      <!-- About Preview -->
+      <!-- Ringkasan tentang B3P -->
       <section class="section section--sand">
         <div class="container">
           <div class="split-grid">
@@ -354,7 +348,7 @@
         </div>
       </section>
 
-      <!-- Four Business Pillars -->
+      <!-- 4 Pilar Unit Usaha -->
       <section class="section">
         <div class="container">
           <div class="section-head section-head--split">
@@ -373,7 +367,7 @@
         </div>
       </section>
 
-      <!-- Interactive Innovation Cycle -->
+      <!-- Siklus Inovasi B3P -->
       <section class="section section--navy">
         <div class="container">
           <div class="section-head section-head--split">
@@ -392,7 +386,7 @@
         </div>
       </section>
 
-      <!-- Filterable Flagship Products & Brands -->
+      <!-- Produk & Brand Unggulan -->
       <section class="section section--sand">
         <div class="container">
           <div class="section-head section-head--split">
@@ -429,9 +423,7 @@
     `;
   }
 
-  // =========================================================================
-  // VIEW 2: TENTANG KAMI (UNIFIED: PROFIL / VISI MISI / FILOSOFI / MANIFESTO)
-  // =========================================================================
+  // Halaman 2: Tentang Kami (Profil, Visi Misi, Filosofi, Manifesto)
   function renderAbout(subtab = 'profil') {
     const validTabs = ['profil', 'visi-misi', 'filosofi', 'manifesto'];
     const current = validTabs.includes(subtab) ? subtab : 'profil';
@@ -717,9 +709,7 @@
     `;
   }
 
-  // =========================================================================
-  // VIEW 3: UNIT USAHA OVERVIEW
-  // =========================================================================
+  // Halaman 3: Daftar Unit Usaha
   function renderUnitsOverview() {
     appRoot.innerHTML = `
       <section class="page-banner">
@@ -762,9 +752,7 @@
     `;
   }
 
-  // =========================================================================
-  // VIEW 4: DEDICATED UNIT DETAIL PAGE (Lab / Press / Living / Agro)
-  // =========================================================================
+  // Halaman 4: Detail masing-masing Unit Usaha
   function renderUnitDetail(unitId) {
     const unit = DATA.units.find((u) => u.id === unitId);
     if (!unit) {
@@ -794,7 +782,7 @@
         </div>
       </section>
 
-      <!-- Unit Switcher Bar -->
+      <!-- Tab pindah antar unit -->
       <div class="subnav-bar">
         <div class="container">
           <div class="subnav-tabs">
@@ -809,7 +797,7 @@
         </div>
       </div>
 
-      <!-- About This Unit -->
+      <!-- Profil unit -->
       <section class="section">
         <div class="container">
           <div class="split-grid">
@@ -838,7 +826,7 @@
         </div>
       </section>
 
-      <!-- Focus Programs & Services -->
+      <!-- Fokus program & layanan -->
       <section class="section section--sand">
         <div class="container">
           <div class="section-head">
@@ -861,7 +849,7 @@
         </div>
       </section>
 
-      <!-- Products / Brands under this unit -->
+      <!-- Produk di unit ini -->
       <section class="section">
         <div class="container">
           <div class="section-head section-head--split">
@@ -894,7 +882,7 @@
         </div>
       </section>
 
-      <!-- Unit-Specific Process Steps -->
+      <!-- Alur kerja unit -->
       <section class="section section--sand">
         <div class="container">
           <div class="section-head section-head--center">
@@ -921,9 +909,7 @@
     `;
   }
 
-  // =========================================================================
-  // VIEW 5: PRODUK & SOLUSI CATALOG
-  // =========================================================================
+  // Halaman 5: Katalog Produk & Solusi
   function renderProductsPage() {
     appRoot.innerHTML = `
       <section class="page-banner">
@@ -964,9 +950,7 @@
     `;
   }
 
-  // =========================================================================
-  // VIEW 6: HUBUNGI KAMI (CONTACT PORTAL)
-  // =========================================================================
+  // Halaman 6: Kontak & Formulir Kerja Sama
   function renderContact() {
     const options = [
       'Umum / Manajemen B3P',
@@ -1110,9 +1094,7 @@
     });
   }
 
-  // =========================================================================
-  // PRODUCT DETAIL MODAL
-  // =========================================================================
+  // Modal detail produk / brand
   function openProductModal(productId) {
     const p = DATA.products.find((item) => item.id === productId);
     if (!p) return;
@@ -1201,9 +1183,7 @@
     });
   }
 
-  // =========================================================================
-  // GLOBAL QUICK SEARCH MODAL
-  // =========================================================================
+  // Modal pencarian cepat
   function getSearchIndex() {
     const items = [
       { title: 'Tentang Kami — Profil & Nilai Perusahaan', sub: 'Sekilas PT Bintang Bali Bina Persada', type: 'Perusahaan', action: () => navigate('tentang/profil') },
@@ -1287,9 +1267,7 @@
     return str.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   }
 
-  // =========================================================================
-  // ROUTER & DELEGATED INTERACTIONS
-  // =========================================================================
+  // Router halaman & event listener
   function updateActiveNav(routeKey) {
     document.querySelectorAll('[data-nav]').forEach((el) => {
       el.classList.toggle('active', el.dataset.nav === routeKey);
@@ -1300,7 +1278,7 @@
     const raw = (window.location.hash || '#beranda').replace(/^#/, '');
     const [section, sub] = raw.split('/');
 
-    // Close mobile drawer on route change
+    // Tutup menu mobile saat pindah halaman
     mobileDrawer.classList.remove('open');
     mobileDrawer.setAttribute('aria-hidden', 'true');
     mobileMenuBtn.setAttribute('aria-expanded', 'false');
@@ -1331,7 +1309,7 @@
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
-  // Delegated click handlers inside appRoot
+  // Event klik untuk komponen dinamis di dalam appRoot
   appRoot.addEventListener('click', (e) => {
     const prodTrigger = e.target.closest('[data-open-product]');
     if (prodTrigger) {
@@ -1370,7 +1348,7 @@
     }
   });
 
-  // Keyboard support for clickable product cards
+  // Dukungan keyboard (Enter/Spasi) pada kartu produk
   appRoot.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       const prodTrigger = e.target.closest('.product-card[data-open-product]');
@@ -1381,7 +1359,7 @@
     }
   });
 
-  // Global Events
+  // Event global
   window.addEventListener('hashchange', handleRoute);
   window.addEventListener('scroll', () => {
     siteHeader.classList.toggle('scrolled', window.scrollY > 12);
@@ -1412,7 +1390,7 @@
     mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
   });
 
-  // Boot
+  // Inisialisasi awal
   initMegaMenu();
   handleRoute();
 })();

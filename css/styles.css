@@ -1,10 +1,7 @@
-/* ==========================================================================
-   PT Bintang Bali Bina Persada (B3P) — Corporate Design System
-   Refined Executive Architecture: Deep Ocean Navy, Balinese Gold & Sandstone
-   ========================================================================== */
+/* Style utama website PT Bintang Bali Bina Persada (B3P) */
 
 :root {
-  /* Brand Palette (Evolved from B3P Figma Identity) */
+  /* Warna utama B3P */
   --navy-950: #0c2230;
   --navy-900: #112d3d;
   --navy-800: #183b4e;
@@ -18,13 +15,13 @@
   --gold-100: #fef4e2;
   --gold-50: #fffaf0;
 
-  /* Unit Accent Accents */
+  /* Aksen tiap unit usaha */
   --unit-lab: #0e6f8f;
   --unit-press: #b87414;
   --unit-living: #8a5638;
   --unit-agro: #2c6e41;
 
-  /* Neutrals */
+  /* Warna netral */
   --sand-100: #f2f0e8;
   --sand-50: #f8f7f3;
   --surface: #ffffff;
@@ -36,12 +33,12 @@
   --ink-600: #4c6270;
   --ink-500: #697d8a;
 
-  /* Typography */
+  /* Font */
   --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: 'Playfair Display', Georgia, serif;
 
-  /* Layout & Radius */
+  /* Ukuran layout & border radius */
   --container: 1200px;
   --header-h: 76px;
   --radius-sm: 8px;
@@ -50,18 +47,18 @@
   --radius-xl: 28px;
   --radius-pill: 999px;
 
-  /* Elevation */
+  /* Bayangan */
   --shadow-xs: 0 1px 2px rgba(12, 34, 48, 0.05);
   --shadow-sm: 0 4px 16px rgba(12, 34, 48, 0.06);
   --shadow-md: 0 12px 32px rgba(12, 34, 48, 0.09);
   --shadow-lg: 0 24px 56px rgba(12, 34, 48, 0.16);
 
-  /* Motion */
+  /* Transisi */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --dur: 240ms;
 }
 
-/* Reset & Base */
+/* Reset dasar */
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
@@ -123,9 +120,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   padding: 0 24px;
 }
 
-/* ==========================================================================
-   Typography Utilities & Section Headers
-   ========================================================================== */
+/* Tipografi & judul section */
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -213,9 +208,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   color: rgba(255, 255, 255, 0.72);
 }
 
-/* ==========================================================================
-   Buttons
-   ========================================================================== */
+/* Tombol */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -334,9 +327,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   transform: translateX(4px);
 }
 
-/* ==========================================================================
-   Header & Navigation (Streamlined Executive Nav + Mega Dropdown)
-   ========================================================================== */
+/* Header, navigasi & dropdown */
 .site-header {
   position: sticky;
   top: 0;
@@ -646,9 +637,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   color: var(--navy-900);
 }
 
-/* ==========================================================================
-   Hero Section (High-Contrast Corporate Banner)
-   ========================================================================== */
+/* Hero banner beranda */
 .hero {
   position: relative;
   min-height: 590px;
@@ -785,9 +774,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   font-weight: 500;
 }
 
-/* ==========================================================================
-   Page Banner (Subpages with Guaranteed Readable Breadcrumbs)
-   ========================================================================== */
+/* Banner halaman dalam & breadcrumb */
 .page-banner {
   position: relative;
   padding: 68px 0 64px;
@@ -852,9 +839,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   max-width: 640px;
 }
 
-/* ==========================================================================
-   Customer Needs Selector (Instant Wayfinding)
-   ========================================================================== */
+/* Section kebutuhan pengunjung */
 .needs-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -927,9 +912,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   margin-top: 4px;
 }
 
-/* ==========================================================================
-   About Preview (2-Column Editorial Split)
-   ========================================================================== */
+/* Section tentang perusahaan */
 .split-grid {
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
@@ -1022,9 +1005,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   color: var(--ink-600);
 }
 
-/* ==========================================================================
-   Four Business Pillars (Refined 2x2 Architectural Cards)
-   ========================================================================== */
+/* Kartu 4 pilar unit usaha */
 .units-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1172,9 +1153,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   border-top: 1px solid var(--border);
 }
 
-/* ==========================================================================
-   Interactive Innovation Ecosystem Cycle (Knowledge -> Impact)
-   ========================================================================== */
+/* Siklus ekosistem inovasi B3P */
 .cycle-wrapper {
   background: linear-gradient(145deg, #102a3a 0%, #0b1e2a 100%);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -1286,9 +1265,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   white-space: nowrap;
 }
 
-/* ==========================================================================
-   Filterable Products & Brands Catalog
-   ========================================================================== */
+/* Katalog produk & brand */
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -1405,9 +1382,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   flex: 1;
 }
 
-/* ==========================================================================
-   Subpage Tabs (Tentang Kami: Profil / Visi Misi / Filosofi / Manifesto)
-   ========================================================================== */
+/* Tab navigasi halaman tentang kami */
 .subnav-bar {
   background: #ffffff;
   border-bottom: 1px solid var(--border);
@@ -1644,9 +1619,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   margin-top: 2px;
 }
 
-/* ==========================================================================
-   CTA Banner
-   ========================================================================== */
+/* Banner ajakan kolaborasi (CTA) */
 .cta-box {
   position: relative;
   border-radius: var(--radius-xl);
@@ -1701,9 +1674,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   gap: 12px;
 }
 
-/* ==========================================================================
-   Contact Portal
-   ========================================================================== */
+/* Halaman kontak & formulir */
 .contact-grid {
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
@@ -1834,9 +1805,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   margin-bottom: 8px;
 }
 
-/* ==========================================================================
-   Modals (Search Modal & Product Detail Drawer)
-   ========================================================================== */
+/* Modal pencarian & detail produk */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -2087,9 +2056,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   flex-wrap: wrap;
 }
 
-/* ==========================================================================
-   Footer
-   ========================================================================== */
+/* Footer */
 .site-footer {
   background: var(--navy-950);
   color: rgba(255, 255, 255, 0.78);
@@ -2234,9 +2201,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   border-radius: 8px;
 }
 
-/* ==========================================================================
-   Responsive Breakpoints
-   ========================================================================== */
+/* Tampilan responsif (tablet & mobile) */
 @media (max-width: 1080px) {
   .products-grid { grid-template-columns: repeat(2, 1fr); }
   .needs-grid { grid-template-columns: repeat(2, 1fr); }

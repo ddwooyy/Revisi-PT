@@ -1,7 +1,5 @@
-/* ==========================================================================
-   PT Bintang Bali Bina Persada (B3P) — Structured Content & Data Model
-   Cleaned, typo-free, business-clear copy derived directly from PT-B3P-NEW Figma
-   ========================================================================== */
+// Data konten website PT Bintang Bali Bina Persada (B3P)
+// Dipisahkan dari tampilan supaya mudah diperbarui tanpa mengubah struktur HTML/JS.
 
 window.B3P_DATA = {
   company: {
