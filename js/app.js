@@ -1102,6 +1102,7 @@
                 <button type="submit" class="btn btn--primary btn--lg" style="width:100%;">
                   ${t('formSubmit')} ${ICONS.arrow}
                 </button>
+                <div id="waRedirectBox" aria-live="polite"></div>
               </form>
             </div>
           </div>
@@ -1147,32 +1148,35 @@
             message,
           ];
 
-      const waText = waLines.join('\n');
-      const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(waText)}`;
+      const encodedText = encodeURIComponent(waLines.join('\n'));
+      const waAppUrl = `whatsapp://send?phone=${waNumber}&text=${encodedText}`;
+      const waWebUrl = `https://wa.me/${waNumber}?text=${encodedText}`;
 
-      // Alihkan otomatis ke ruang obrolan WhatsApp dengan seluruh isian tetap utuh
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      // Tampilkan info tanpa menghapus formulir agar customer sendiri yang menekan kirim di WhatsApp
+      const redirectBox = document.getElementById('waRedirectBox');
+      if (redirectBox) {
+        redirectBox.innerHTML = `
+          <div class="form-success" style="text-align:left; padding:18px 20px; margin-top:4px;">
+            <strong style="display:block; font-family:var(--font-display); font-size:14.5px; color:var(--ocean-900); margin-bottom:4px;">
+              ${t('formWaReadyTitle')}
+            </strong>
+            <p style="font-size:13.5px; color:var(--ink-700); margin-bottom:14px;">
+              ${t('formWaReadyDesc')}
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <a href="${waAppUrl}" class="btn btn--primary btn--sm">
+                ${t('formOpenWaApp')} ${ICONS.arrow}
+              </a>
+              <a href="${waWebUrl}" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">
+                ${t('formOpenWaWeb')}
+              </a>
+            </div>
+          </div>
+        `;
+      }
 
-      document.getElementById('contactFormWrap').innerHTML = `
-        <div class="form-success">
-          <div style="width:52px;height:52px;border-radius:50%;background:var(--forest-600);color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;">
-            ${ICONS.check}
-          </div>
-          <h3>${t('formSuccessTitle')} ${escapeHtml(name)}!</h3>
-          <p style="font-size:15px; margin-bottom:20px;">
-            ${t('formSuccessBody1')} <strong>${escapeHtml(unit)}</strong>. ${t('formSuccessBody2')}
-          </p>
-          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-            <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn--primary">
-              ${t('formOpenWaBtn')} ${ICONS.arrow}
-            </a>
-            <button type="button" class="btn btn--outline" id="resetContactBtn">${t('formReset')}</button>
-          </div>
-        </div>
-      `;
-      state.prefillUnit = '';
-      state.prefillTopic = '';
-      document.getElementById('resetContactBtn').addEventListener('click', () => renderContact());
+      // Alihkan langsung ke aplikasi WhatsApp (desktop/HP) sehingga customer tinggal klik Kirim sendiri
+      window.location.href = waAppUrl;
     });
   }
 
