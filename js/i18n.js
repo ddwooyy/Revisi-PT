@@ -759,7 +759,7 @@ window.B3P_I18N = (function () {
     if (saved && window.B3P_LANGS.some((l) => l.code === saved)) {
       currentLang = saved;
     }
-  } catch (_) {}
+  } catch (_) { }
 
   function getLangMeta(code) {
     return window.B3P_LANGS.find((l) => l.code === code) || window.B3P_LANGS[0];
@@ -887,7 +887,7 @@ window.B3P_I18N = (function () {
 
     try {
       localStorage.setItem(STORAGE_KEY, currentLang);
-    } catch (_) {}
+    } catch (_) { }
 
     document.documentElement.lang = meta.code;
     document.documentElement.dir = meta.code === 'ar' ? 'rtl' : 'ltr';
