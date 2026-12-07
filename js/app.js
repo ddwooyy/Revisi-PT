@@ -169,7 +169,7 @@
               .map((pid) => d.products.find((p) => p.id === pid))
               .filter(Boolean);
             return `
-            <article class="unit-card">
+            <article class="unit-card" data-unit="${u.id}">
               <div class="unit-card-media">
                 <img class="cover-img" src="${u.image}" alt="${u.name}" loading="lazy" />
                 <span class="unit-sector-pill">${u.sector}</span>
@@ -292,7 +292,7 @@
               <p>${desc}</p>
             </div>
             <div class="cta-box-actions">
-              <button type="button" class="btn btn--white btn--lg" data-inquire-unit="${unitValue}">
+              <button type="button" class="btn btn--gold btn--lg" data-inquire-unit="${unitValue}">
                 ${t('navContact')} ${ICONS.arrow}
               </button>
               <a href="mailto:${d.company.email}" class="btn btn--outline-light btn--lg">
@@ -305,53 +305,60 @@
     `;
   }
 
-  // Halaman 1: Beranda
+  // Halaman 1: Beranda (Customer-Centered Modern Corporate Layout)
   function renderHome() {
     const d = DATA();
     appRoot.innerHTML = `
-      <!-- Hero -->
-      <section class="hero">
-        <img class="hero-bg" src="assets/hero-bali.jpg" alt="Pura Ulun Danu Beratan Bali" />
-        <div class="hero-scrim"></div>
+      <!-- Hero Modern Corporate Split -->
+      <section class="hero-corporate">
         <div class="container">
-          <div class="hero-content">
-            <div class="hero-badge">
-              <span class="hero-badge-dot"></span>
-              <span class="notranslate">${t('heroBadge')}</span>
+          <div class="hero-split">
+            <div>
+              <div class="hero-eyebrow-pill">
+                <span class="hero-eyebrow-dot"></span>
+                <span class="notranslate">${t('heroBadge')}</span>
+              </div>
+              <h1 class="hero-title">${d.company.heroTitle}</h1>
+              <p class="hero-desc">${d.company.heroSubtitle}</p>
+              <div class="hero-actions">
+                <a href="#produk" class="btn btn--primary btn--lg">
+                  ${t('productsBtnAll')} ${ICONS.arrow}
+                </a>
+                <a href="#tentang/profil" class="btn btn--outline btn--lg">
+                  ${t('navAbout')}
+                </a>
+              </div>
+              <div class="hero-metrics-inline">
+                ${d.metrics
+                  .map(
+                    (m) => `
+                  <div class="hero-metric-item">
+                    <div class="metric-value">${m.value}<span>${m.suffix}</span></div>
+                    <div class="metric-label">${m.label}</div>
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
             </div>
-            <h1 class="hero-title">${d.company.heroTitle}</h1>
-            <p class="hero-desc">${d.company.heroSubtitle}</p>
-            <div class="hero-actions">
-              <a href="#unit-usaha" class="btn btn--gold btn--lg">
-                ${t('heroBtnUnits')} ${ICONS.arrow}
-              </a>
-              <a href="#kontak" class="btn btn--outline-light btn--lg">
-                ${t('heroBtnConsult')}
-              </a>
+
+            <div class="hero-visual-card">
+              <img src="assets/about-hq-bali.jpg" alt="Kantor Pusat PT Bintang Bali Bina Persada di Bali" />
+              <div class="hero-visual-caption">
+                <div>
+                  <strong class="notranslate">PT Bintang Bali Bina Persada</strong>
+                  <span class="notranslate">${d.company.cycleText}</span>
+                </div>
+                <a href="#unit-usaha" class="btn btn--gold btn--sm" style="min-height:38px; padding:6px 14px; font-size:12.5px;">
+                  ${t('navUnits')}
+                </a>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Ringkasan angka B3P -->
-      <div class="metrics-strip">
-        <div class="container">
-          <div class="metrics-card">
-            ${d.metrics
-              .map(
-                (m) => `
-              <div class="metric-item">
-                <div class="metric-value">${m.value}<span>${m.suffix}</span></div>
-                <div class="metric-label">${m.label}</div>
-              </div>
-            `
-              )
-              .join('')}
-          </div>
-        </div>
-      </div>
-
-      <!-- Panduan kebutuhan pengunjung -->
+      <!-- Panduan kebutuhan pengunjung + Pencarian Cepat -->
       <section class="section">
         <div class="container">
           <div class="section-head section-head--center">
@@ -359,6 +366,13 @@
             <h2 class="section-title">${t('needsTitle')}</h2>
             <p class="section-subtitle">${t('needsSub')}</p>
           </div>
+
+          <form class="gateway-search-bar" id="inlineGatewaySearch">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="gatewaySearchInput" placeholder="${t('searchInputPlaceholder')}" autocomplete="off" />
+            <button type="submit" class="btn btn--primary btn--sm">${t('searchPlaceholderBtn').replace('...', '')}</button>
+          </form>
+
           <div class="needs-grid">
             ${d.customerNeeds
               .map(
@@ -377,7 +391,69 @@
         </div>
       </section>
 
-      <!-- Ringkasan tentang B3P -->
+      <!-- Produk & Solusi Unggulan (Customer-First sebelum struktur perusahaan) -->
+      <section class="section section--sand">
+        <div class="container">
+          <div class="section-head section-head--split">
+            <div>
+              <span class="eyebrow">${t('productsEyebrow')}</span>
+              <h2 class="section-title">${t('productsHomeTitle')}</h2>
+              <p class="section-subtitle">${t('productsHomeSub')}</p>
+            </div>
+            <a href="#produk" class="btn btn--outline">
+              ${t('productsBtnAll')} ${ICONS.arrow}
+            </a>
+          </div>
+
+          <div class="filter-bar" role="tablist">
+            <button type="button" class="filter-btn ${state.productFilter === 'semua' ? 'active' : ''}" data-filter="semua">${t('filterAll')} (8)</button>
+            <button type="button" class="filter-btn ${state.productFilter === 'teknologi' ? 'active' : ''}" data-filter="teknologi">${t('filterTech')}</button>
+            <button type="button" class="filter-btn ${state.productFilter === 'edukasi' ? 'active' : ''}" data-filter="edukasi">${t('filterEdu')}</button>
+            <button type="button" class="filter-btn ${state.productFilter === 'hospitality' ? 'active' : ''}" data-filter="hospitality">${t('filterHosp')}</button>
+            <button type="button" class="filter-btn ${state.productFilter === 'agrikultur' ? 'active' : ''}" data-filter="agrikultur">${t('filterAgro')}</button>
+          </div>
+
+          <div id="productsGridWrap">
+            ${renderProductsGrid(state.productFilter)}
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 Pilar Unit Usaha -->
+      <section class="section">
+        <div class="container">
+          <div class="section-head section-head--split">
+            <div>
+              <span class="eyebrow">${t('unitsEyebrow')}</span>
+              <h2 class="section-title">${t('unitsHomeTitle')}</h2>
+              <p class="section-subtitle">${t('unitsHomeSub')}</p>
+            </div>
+            <a href="#unit-usaha" class="btn btn--outline">
+              ${t('unitsBtnCompare')} ${ICONS.arrow}
+            </a>
+          </div>
+          ${renderUnitCards()}
+        </div>
+      </section>
+
+      <!-- Pendekatan & Siklus Inovasi B3P -->
+      <section class="section section--navy">
+        <div class="container">
+          <div class="section-head section-head--split">
+            <div>
+              <span class="eyebrow eyebrow--light">${t('cycleEyebrow')}</span>
+              <h2 class="section-title">${t('cycleHomeTitle')}</h2>
+              <p class="section-subtitle">${t('cycleHomeSub')}</p>
+            </div>
+            <a href="#tentang/filosofi" class="btn btn--outline-light">
+              ${t('cycleBtn')} ${ICONS.arrow}
+            </a>
+          </div>
+          ${renderEcosystemCycle()}
+        </div>
+      </section>
+
+      <!-- Kredibilitas & Sekilas Perusahaan -->
       <section class="section section--sand">
         <div class="container">
           <div class="split-grid">
@@ -416,77 +492,26 @@
                   <strong>${t('hqCaptionTitle')}</strong>
                   <div class="notranslate">${t('hqCaptionSub')}</div>
                 </div>
-                <a href="#tentang/manifesto" style="color:#f4a21c; font-weight:700; font-size:13px;">Manifesto &rarr;</a>
+                <a href="#tentang/manifesto" style="color:#d8b77a; font-weight:700; font-size:13px;">Manifesto &rarr;</a>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 4 Pilar Unit Usaha -->
-      <section class="section">
-        <div class="container">
-          <div class="section-head section-head--split">
-            <div>
-              <span class="eyebrow">${t('unitsEyebrow')}</span>
-              <h2 class="section-title">${t('unitsHomeTitle')}</h2>
-              <p class="section-subtitle">${t('unitsHomeSub')}</p>
-            </div>
-            <a href="#unit-usaha" class="btn btn--outline">
-              ${t('unitsBtnCompare')} ${ICONS.arrow}
-            </a>
-          </div>
-          ${renderUnitCards()}
-        </div>
-      </section>
-
-      <!-- Siklus Inovasi B3P -->
-      <section class="section section--navy">
-        <div class="container">
-          <div class="section-head section-head--split">
-            <div>
-              <span class="eyebrow eyebrow--light">${t('cycleEyebrow')}</span>
-              <h2 class="section-title">${t('cycleHomeTitle')}</h2>
-              <p class="section-subtitle">${t('cycleHomeSub')}</p>
-            </div>
-            <a href="#tentang/filosofi" class="btn btn--outline-light">
-              ${t('cycleBtn')} ${ICONS.arrow}
-            </a>
-          </div>
-          ${renderEcosystemCycle()}
-        </div>
-      </section>
-
-      <!-- Produk & Brand Unggulan -->
-      <section class="section section--sand">
-        <div class="container">
-          <div class="section-head section-head--split">
-            <div>
-              <span class="eyebrow">${t('productsEyebrow')}</span>
-              <h2 class="section-title">${t('productsHomeTitle')}</h2>
-              <p class="section-subtitle">${t('productsHomeSub')}</p>
-            </div>
-            <a href="#produk" class="btn btn--outline">
-              ${t('productsBtnAll')} ${ICONS.arrow}
-            </a>
-          </div>
-
-          <div class="filter-bar" role="tablist">
-            <button type="button" class="filter-btn ${state.productFilter === 'semua' ? 'active' : ''}" data-filter="semua">${t('filterAll')} (8)</button>
-            <button type="button" class="filter-btn ${state.productFilter === 'teknologi' ? 'active' : ''}" data-filter="teknologi">${t('filterTech')}</button>
-            <button type="button" class="filter-btn ${state.productFilter === 'edukasi' ? 'active' : ''}" data-filter="edukasi">${t('filterEdu')}</button>
-            <button type="button" class="filter-btn ${state.productFilter === 'hospitality' ? 'active' : ''}" data-filter="hospitality">${t('filterHosp')}</button>
-            <button type="button" class="filter-btn ${state.productFilter === 'agrikultur' ? 'active' : ''}" data-filter="agrikultur">${t('filterAgro')}</button>
-          </div>
-
-          <div id="productsGridWrap">
-            ${renderProductsGrid(state.productFilter)}
-          </div>
-        </div>
-      </section>
-
       ${renderCtaBox(t('ctaHomeTitle'), t('ctaHomeDesc'))}
     `;
+
+    const inlineForm = document.getElementById('inlineGatewaySearch');
+    const inlineInput = document.getElementById('gatewaySearchInput');
+    if (inlineForm && inlineInput) {
+      inlineForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        openSearchModal();
+        searchInput.value = inlineInput.value;
+        renderSearchResults(inlineInput.value);
+      });
+    }
   }
 
   // Halaman 2: Tentang Kami (Profil, Visi Misi, Filosofi, Manifesto)
@@ -792,7 +817,7 @@
       .map((pid) => d.products.find((p) => p.id === pid))
       .filter(Boolean);
 
-    appRoot.innerHTML = `
+    appRoot.innerHTML = `<div data-unit-theme="${unit.id}">
       <section class="page-banner">
         <img class="page-banner-bg" src="${unit.image}" alt="${unit.name}" />
         <div class="page-banner-scrim"></div>
@@ -934,7 +959,7 @@
       </section>
 
       ${renderCtaBox(unit.ctaTitle, unit.ctaDesc, unit.contactValue)}
-    `;
+    </div>`;
   }
 
   // Halaman 5: Katalog Produk & Solusi
