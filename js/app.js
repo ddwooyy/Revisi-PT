@@ -1046,7 +1046,10 @@
                   <div class="contact-info-icon">${ICONS.phone}</div>
                   <div>
                     <strong>${t('contactPhoneLabel')}</strong>
-                    <p class="notranslate">${d.company.phone} (Office)<br />${d.company.whatsapp} (WhatsApp Care)</p>
+                    <p class="notranslate">
+                      ${d.company.phone} (Office)<br />
+                      <a href="https://wa.me/${d.company.whatsapp.replace(/\D/g, '')}" target="_blank" rel="noopener noreferrer" style="color:var(--forest-600); font-weight:600; text-decoration:underline;">${d.company.whatsapp} (WhatsApp Care)</a>
+                    </p>
                   </div>
                 </div>
                 <div class="contact-info-card">
@@ -1110,18 +1113,61 @@
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const fd = new FormData(form);
-      const name = fd.get('name');
-      const unit = fd.get('unit');
+      const name = String(fd.get('name') || '').trim();
+      const email = String(fd.get('email') || '').trim();
+      const phone = String(fd.get('phone') || '').trim();
+      const unit = String(fd.get('unit') || '').trim();
+      const message = String(fd.get('message') || '').trim();
+
+      const waNumber = d.company.whatsapp.replace(/\D/g, '');
+      const isId = I18N.getBaseLang() === 'id';
+      const waLines = isId
+        ? [
+            'Halo PT Bintang Bali Bina Persada (B3P),',
+            '',
+            'Saya menghubungi melalui formulir website dengan detail berikut:',
+            `• Nama Lengkap: ${name}`,
+            `• Alamat Email: ${email}`,
+            `• Nomor Telepon / WhatsApp: ${phone || '-'}`,
+            `• Unit Usaha yang Dituju: ${unit}`,
+            '',
+            'Pesan / Topik Kerja Sama:',
+            message,
+          ]
+        : [
+            'Hello PT Bintang Bali Bina Persada (B3P),',
+            '',
+            'I am reaching out via the website inquiry form with the following details:',
+            `• Full Name: ${name}`,
+            `• Email Address: ${email}`,
+            `• Phone / WhatsApp: ${phone || '-'}`,
+            `• Target Business Unit: ${unit}`,
+            '',
+            'Message / Collaboration Topic:',
+            message,
+          ];
+
+      const waText = waLines.join('\n');
+      const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(waText)}`;
+
+      // Alihkan otomatis ke ruang obrolan WhatsApp dengan seluruh isian tetap utuh
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+
       document.getElementById('contactFormWrap').innerHTML = `
         <div class="form-success">
-          <div style="width:52px;height:52px;border-radius:50%;background:#194d2b;color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;">
+          <div style="width:52px;height:52px;border-radius:50%;background:var(--forest-600);color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;">
             ${ICONS.check}
           </div>
-          <h3>${t('formSuccessTitle')} ${escapeHtml(String(name))}!</h3>
+          <h3>${t('formSuccessTitle')} ${escapeHtml(name)}!</h3>
           <p style="font-size:15px; margin-bottom:20px;">
-            ${t('formSuccessBody1')} <strong>${escapeHtml(String(unit))}</strong>. ${t('formSuccessBody2')}
+            ${t('formSuccessBody1')} <strong>${escapeHtml(unit)}</strong>. ${t('formSuccessBody2')}
           </p>
-          <button type="button" class="btn btn--primary" id="resetContactBtn">${t('formReset')}</button>
+          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn--primary">
+              ${t('formOpenWaBtn')} ${ICONS.arrow}
+            </a>
+            <button type="button" class="btn btn--outline" id="resetContactBtn">${t('formReset')}</button>
+          </div>
         </div>
       `;
       state.prefillUnit = '';
